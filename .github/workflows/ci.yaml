@@ -43,7 +43,7 @@ jobs:
     permissions: {}
 
     steps:
-      # The desyncdotdev-bot app opens the release PR. Unlike GITHUB_TOKEN, its token
+      # The desyncdotdev app opens the release PR. Unlike GITHUB_TOKEN, its token
       # starts workflows, so the release PR gets the required checks.
       - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         id: app-token
