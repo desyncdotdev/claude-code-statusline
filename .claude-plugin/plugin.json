@@ -1,0 +1,9 @@
+{
+  "name": "statusline",
+  "version": "0.1.0",
+  "description": "Status line with the directory, git branch, model, context use, rate-limit pace and session cost",
+  "author": {
+    "name": "Thijs de Jong"
+  },
+  "types": "./types/index.d.ts"
+}
