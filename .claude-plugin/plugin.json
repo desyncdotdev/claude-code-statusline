@@ -1,6 +1,6 @@
 {
   "name": "statusline",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Status line with the directory, git branch, model, context use, rate-limit pace and session cost",
   "author": {
     "name": "desyncdotdev"
