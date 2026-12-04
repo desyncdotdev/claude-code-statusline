@@ -23,7 +23,7 @@ After each push to `main` that passes the checks, the `release` job of the `ci` 
 Merging that PR sets `version` in `.claude-plugin/plugin.json`, writes `CHANGELOG.md` and tags the release `vX.Y.Z`.
 Never edit `version`, `CHANGELOG.md` or `.release-please-manifest.json` by hand.
 
-The job runs release-please as `desyncdotdev-bot`, the GitHub App for bot actions in the `desyncdotdev` org, so the app opens the release PRs. Its client ID is the `BOT_CLIENT_ID` variable and its private key the `BOT_PRIVATE_KEY` secret, both set on the org.
+The job runs release-please as `desyncdotdev`, the GitHub App for bot actions in the `desyncdotdev` org, so the app opens the release PRs. Its client ID is the `BOT_CLIENT_ID` variable and its private key the `BOT_PRIVATE_KEY` secret, both set on the org.
 
 ## Pull requests
 
