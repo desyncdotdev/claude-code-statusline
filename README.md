@@ -28,13 +28,20 @@ The plugin draws its own line. If you also have a `statusLine` command in `~/.cl
 
 ## Develop
 
+[mise](https://mise.jdx.dev) installs the `claude` version that CI uses, as pinned in [`mise.toml`](mise.toml) and checked against [`mise.lock`](mise.lock).
+
 ```sh
-claude plugin validate .
-claude plugin test .
+mise install
+mise run validate   # validate the marketplace and the plugin
+mise run test       # run the plugin's tests
 claude --plugin-dir .
 ```
 
 Every change goes through a squash-merged PR, and the PR title becomes the commit message. Commits and PR titles follow [Conventional Commits](https://www.conventionalcommits.org/). After cloning, run `git config core.hooksPath .githooks` to have the `commit-msg` hook check each message.
+
+## CI
+
+The [`ci`](.github/workflows/ci.yaml) workflow runs `mise run validate` and `mise run test` on every PR and push to `main`. On `main`, it then runs release-please.
 
 ## Releases
 

@@ -1,0 +1,13 @@
+[tools]
+claude = "2.1.336"
+
+[settings]
+lockfile = true
+
+[tasks.validate]
+description = "Validate the marketplace and the plugin"
+run = "claude plugin validate ."
+
+[tasks.test]
+description = "Run the plugin's tests"
+run = "claude plugin test ."
