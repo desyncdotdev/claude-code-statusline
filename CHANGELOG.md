@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.1](https://github.com/desyncdotdev/claude-code-statusline/compare/v0.1.0...v0.1.1) (2026-12-04)
+
+
+### Bug Fixes
+
+* set the marketplace owner and plugin author to desyncdotdev ([#10](https://github.com/desyncdotdev/claude-code-statusline/issues/10)) ([a91f4b9](https://github.com/desyncdotdev/claude-code-statusline/commit/a91f4b9345b8ab64b081b0bed63433ff2b563bb6))
+
 ## 0.1.0 (2026-12-04)
 
 
