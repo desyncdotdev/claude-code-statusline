@@ -31,6 +31,3 @@ For the job to open PRs, the repository setting "Allow GitHub Actions to create 
 The PR title becomes the commit message on `main`, so it must be a Conventional Commit too.
 The `validate and test` job of the `ci` workflow (`.github/workflows/ci.yaml`) runs on each PR and push to `main`. The ruleset requires it to pass before a PR can merge, and auto-merge is on, so `gh pr merge --auto --squash` merges a PR once it passes.
 Run the same checks locally with `mise run validate` and `mise run test`. mise installs the `claude` version pinned in `mise.toml`; update `mise.lock` with `mise lock` when you change it.
-
-release-please opens its release PR with `GITHUB_TOKEN`, and GitHub starts no workflows for that, so the required check never runs on it.
-Close and reopen the release PR to run the check, then merge it.
