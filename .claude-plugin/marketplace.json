@@ -1,0 +1,16 @@
+{
+  "name": "claude-code-statusline",
+  "owner": {
+    "name": "Thijs de Jong"
+  },
+  "metadata": {
+    "description": "A Claude Code status line plugin"
+  },
+  "plugins": [
+    {
+      "name": "statusline",
+      "source": "./statusline",
+      "description": "Status line with the directory, git branch, model, context use, rate-limit pace and session cost"
+    }
+  ]
+}
