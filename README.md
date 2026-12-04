@@ -49,4 +49,4 @@ The [`ci`](.github/workflows/ci.yaml) workflow runs `mise run validate` and `mis
 
 ## Dependency updates
 
-[Renovate](https://docs.renovatebot.com) keeps the dependencies up to date with the org-wide preset in [`desyncdotdev/shared`](https://github.com/desyncdotdev/shared), as set in [`renovate.json`](renovate.json). Claude Code updates skip the 7-day wait and merge on their own once the checks pass. The other tools in `mise.toml` go in one PR together with the mise version in the workflow.
+[Renovate](https://docs.renovatebot.com) keeps the dependencies up to date with the org-wide preset in [`desyncdotdev/shared`](https://github.com/desyncdotdev/shared), as set in [`renovate.json`](renovate.json). Claude Code updates skip the 7-day wait and merge on their own once the checks pass. The other tools in `mise.toml` go in one PR together. CI uses the newest mise release that is at least 24 hours old, the mise-action default, so there is no mise version to update.
