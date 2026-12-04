@@ -1,12 +1,11 @@
 {
   "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
-  "separate-pull-requests": true,
-  "include-component-in-tag": true,
   "initial-version": "0.1.0",
+  "include-component-in-tag": false,
   "packages": {
-    "statusline": {
+    ".": {
       "release-type": "simple",
-      "component": "statusline",
+      "package-name": "statusline",
       "extra-files": [
         { "type": "json", "path": ".claude-plugin/plugin.json", "jsonpath": "$.version" }
       ],

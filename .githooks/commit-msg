@@ -10,7 +10,7 @@ case "$subject" in
 esac
 
 if ! printf '%s\n' "$subject" | grep -Eq "$pattern"; then
-  echo "commit-msg: the subject must be a Conventional Commit, for example \"feat(statusline): show the effort level\"." >&2
+  echo "commit-msg: the subject must be a Conventional Commit, for example \"feat: show the effort level\"." >&2
   echo "commit-msg: got: $subject" >&2
   exit 1
 fi
