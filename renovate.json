@@ -1,0 +1,23 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["local>desyncdotdev/shared"],
+  "packageRules": [
+    {
+      "description": "Update the other tools in mise.toml and the mise version in the workflow in one pull request",
+      "matchManagers": ["mise"],
+      "matchDepNames": ["!claude"],
+      "groupName": "mise"
+    },
+    {
+      "matchManagers": ["github-actions"],
+      "matchDepNames": ["jdx/mise"],
+      "groupName": "mise"
+    },
+    {
+      "description": "Take Claude Code releases as soon as they are published, in their own pull request that merges once the checks pass",
+      "matchDepNames": ["claude"],
+      "minimumReleaseAge": "0 days",
+      "automerge": true
+    }
+  ]
+}
