@@ -19,13 +19,18 @@ git config core.hooksPath .githooks
 
 [release-please](https://github.com/googleapis/release-please) sets the plugin's version from the commits on `main`:
 `fix` raises the patch number, `feat` the minor number, and `!` or `BREAKING CHANGE` the major number.
-After each push to `main`, the Release workflow opens or updates a release PR when there are unreleased changes.
+After each push to `main` that passes the checks, the `release` job of the `ci` workflow opens or updates a release PR when there are unreleased changes.
 Merging that PR sets `version` in `.claude-plugin/plugin.json`, writes `CHANGELOG.md` and tags the release `vX.Y.Z`.
 Never edit `version`, `CHANGELOG.md` or `.release-please-manifest.json` by hand.
 
-For the workflow to open PRs, the repository setting "Allow GitHub Actions to create and approve pull requests" must be on.
+For the job to open PRs, the repository setting "Allow GitHub Actions to create and approve pull requests" must be on.
 
 ## Pull requests
 
 `main` is protected by a ruleset: every change goes through a PR, and PRs are squash-merged only.
 The PR title becomes the commit message on `main`, so it must be a Conventional Commit too.
+The `validate and test` job of the `ci` workflow (`.github/workflows/ci.yaml`) runs on each PR and push to `main`. The ruleset requires it to pass before a PR can merge, and auto-merge is on, so `gh pr merge --auto --squash` merges a PR once it passes.
+Run the same checks locally with `mise run validate` and `mise run test`. mise installs the `claude` version pinned in `mise.toml`; update `mise.lock` with `mise lock` when you change it.
+
+release-please opens its release PR with `GITHUB_TOKEN`, and GitHub starts no workflows for that, so the required check never runs on it.
+Close and reopen the release PR to run the check, then merge it.
