@@ -1,7 +1,7 @@
 {
   "name": "claude-code-statusline",
   "owner": {
-    "name": "Thijs de Jong"
+    "name": "desyncdotdev"
   },
   "metadata": {
     "description": "A Claude Code status line plugin"
