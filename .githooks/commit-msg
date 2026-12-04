@@ -1,0 +1,16 @@
+#!/bin/sh
+# Rejects a commit whose subject line is not a Conventional Commit.
+# Enable once per clone: git config core.hooksPath .githooks
+
+subject=$(sed -n '/^[^#]/{p;q;}' "$1")
+pattern='^(build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)(\([a-z0-9._-]+\))?!?: [^[:space:]]'
+
+case "$subject" in
+  Merge\ *|Revert\ \"*|fixup!\ *|squash!\ *|amend!\ *) exit 0 ;;
+esac
+
+if ! printf '%s\n' "$subject" | grep -Eq "$pattern"; then
+  echo "commit-msg: the subject must be a Conventional Commit, for example \"feat(statusline): show the effort level\"." >&2
+  echo "commit-msg: got: $subject" >&2
+  exit 1
+fi

@@ -1,0 +1,101 @@
+import { expect, test } from 'claude-code/testing'
+
+import type { Row } from '../types'
+import { breakEven, formatDuration, modelName, render } from './line'
+
+const plain = (rows: Row[]) => rows.map(row => row.map(s => s.text).join(''))
+
+const NOW = 1_800_000_000
+const FIVE_HOURS = 5 * 3600
+const SEVEN_DAYS = 7 * 86400
+
+test('durations read as days, hours and minutes', () => {
+  expect(formatDuration(3 * 3600 + 32 * 60)).toBe('3h32m')
+  expect(formatDuration(3 * 86400 + 5 * 3600 + 21 * 60)).toBe('3d5h21m')
+  expect(formatDuration(3 * 86400 + 5 * 3600 + 21 * 60, false)).toBe('3d5h')
+  expect(formatDuration(-60)).toBe('0h0m')
+})
+
+test('using the window faster than it elapses is a deficit', () => {
+  const w = { percentUsed: 80, resetsAt: NOW + 2 * 3600 }
+
+  expect(breakEven(w, FIVE_HOURS, NOW)).toBe('⚠️ deficit 1h0m')
+})
+
+test('using the window slower than it elapses is a surplus', () => {
+  const w = { percentUsed: 40, resetsAt: NOW + 2 * 3600 }
+
+  expect(breakEven(w, FIVE_HOURS, NOW)).toBe('✅ surplus 1h0m')
+})
+
+test('a surplus never outlasts the reset', () => {
+  const w = { percentUsed: 0, resetsAt: NOW + 3600 }
+
+  expect(breakEven(w, FIVE_HOURS, NOW)).toBe('✅ surplus 1h0m')
+})
+
+test('a gap smaller than the shown unit is on pace', () => {
+  const fiveHour = { percentUsed: 60, resetsAt: NOW + 2 * 3600 - 30 }
+  const sevenDay = { percentUsed: 50, resetsAt: NOW + 3.5 * 86400 + 1800 }
+
+  expect(breakEven(fiveHour, FIVE_HOURS, NOW)).toBe('✅ on pace')
+  expect(breakEven(sevenDay, SEVEN_DAYS, NOW, false)).toBe('✅ on pace')
+})
+
+test('a window that already reset has no break-even', () => {
+  expect(breakEven({ percentUsed: 10, resetsAt: NOW - 1 }, FIVE_HOURS, NOW)).toBeUndefined()
+  expect(breakEven(undefined, FIVE_HOURS, NOW)).toBeUndefined()
+})
+
+test('the line shows place, usage and pace', () => {
+  const line = render({
+    now: NOW,
+    dir: '~/projects/my-app',
+    worktree: 'fix-login',
+    branch: 'fix/login-redirect',
+    added: 12,
+    removed: 3,
+    model: 'Opus 5.5',
+    effort: 'high',
+    contextPercent: 41.6,
+    fiveHour: { percentUsed: 80, resetsAt: NOW + 2 * 3600 },
+    sevenDay: { percentUsed: 40, resetsAt: NOW + 3 * 86400 + 5 * 3600 },
+    costUsd: 1.234,
+  })
+
+  expect(plain(line)).toEqual([
+    '📁 ~/projects/my-app → 🌳 fix-login → 🌿 fix/login-redirect +12 -3',
+    '🤖 Opus 5.5 - high | 🧠 42% | ⏳ 5h 80% (2h0m) - 7d 40% (3d5h) | 💰 $1.23',
+    '⚖️ 5h ⚠️ deficit 1h0m | 7d ✅ surplus 23h',
+  ])
+  expect(line[0]?.filter(s => s.tone)).toEqual([
+    { text: '+12', tone: 'added' },
+    { text: '-3', tone: 'removed' },
+  ])
+})
+
+test('without rate-limit readings or effort those parts are left out', () => {
+  const line = render({ now: NOW, dir: '~', added: 0, removed: 0, model: 'Opus 5.5' })
+
+  expect(plain(line)).toEqual(['📁 ~ +0 -0', '🤖 Opus 5.5 | 🧠 0% | 💰 $0.00'])
+})
+
+test('a single rate-limit window shows alone', () => {
+  const line = render({
+    now: NOW,
+    dir: '~',
+    added: 0,
+    removed: 0,
+    model: 'Opus 5.5',
+    sevenDay: { percentUsed: 40, resetsAt: NOW + 3 * 86400 + 5 * 3600 },
+  })
+
+  expect(plain(line)[1]).toBe('🤖 Opus 5.5 | 🧠 0% | ⏳ 7d 40% (3d5h) | 💰 $0.00')
+})
+
+test('model ids read as their display names', () => {
+  expect(modelName('claude-opus-5-5')).toBe('Opus 5.5')
+  expect(modelName('claude-sonnet-4-5-20250929')).toBe('Sonnet 4.5')
+  expect(modelName('claude-fable-5-1[1m]')).toBe('Fable 5.1 (1M context)')
+  expect(modelName('some-gateway-model')).toBe('some-gateway-model')
+})
