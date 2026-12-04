@@ -46,3 +46,7 @@ The [`ci`](.github/workflows/ci.yaml) workflow runs `mise run validate` and `mis
 ## Releases
 
 [release-please](https://github.com/googleapis/release-please) reads the commits on `main` and opens a release PR. Merging that PR raises the version, writes the changelog and tags the release. [AGENTS.md](AGENTS.md) has the details.
+
+## Dependency updates
+
+[Renovate](https://docs.renovatebot.com) keeps the dependencies up to date with the org-wide preset in [`desyncdotdev/shared`](https://github.com/desyncdotdev/shared), as set in [`renovate.json`](renovate.json). Claude Code updates skip the 7-day wait and merge on their own once the checks pass. The other tools in `mise.toml` go in one PR together with the mise version in the workflow.
