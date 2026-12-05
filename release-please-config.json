@@ -13,6 +13,7 @@
         { "type": "feat", "section": "Features" },
         { "type": "fix", "section": "Bug Fixes" },
         { "type": "perf", "section": "Performance Improvements" },
+        { "type": "deps", "section": "Dependencies" },
         { "type": "refactor", "section": "Refactoring" },
         { "type": "docs", "section": "Documentation" },
         { "type": "test", "section": "Tests" },
