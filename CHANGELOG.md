@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.1.2](https://github.com/desyncdotdev/claude-code-statusline/compare/v0.1.1...v0.1.2) (2026-12-05)
+
+
+### CI
+
+* limit the release token to contents and pull requests ([#12](https://github.com/desyncdotdev/claude-code-statusline/issues/12)) ([a01a503](https://github.com/desyncdotdev/claude-code-statusline/commit/a01a503608117ec4b06d128d46fc2491b6b61f70))
+* list deps updates in the release notes ([#15](https://github.com/desyncdotdev/claude-code-statusline/issues/15)) ([082d572](https://github.com/desyncdotdev/claude-code-statusline/commit/082d5728fc8980f621d64ab4cfa50dfac9b18bd0))
+* use the latest mise instead of a pinned version ([#14](https://github.com/desyncdotdev/claude-code-statusline/issues/14)) ([e9abe1f](https://github.com/desyncdotdev/claude-code-statusline/commit/e9abe1f2fa9a4ab667c37fed05ff3a5e4dd91948))
+
 ## [0.1.1](https://github.com/desyncdotdev/claude-code-statusline/compare/v0.1.0...v0.1.1) (2026-12-04)
 
 
