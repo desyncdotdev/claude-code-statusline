@@ -3,24 +3,24 @@
 lockfile_version = 3
 
 [[tools.claude]]
-version = "2.1.336"
+version = "2.1.340"
 backend = "aqua:anthropics/claude-code"
-specifiers = ["2.1.336"]
+specifiers = ["2.1.340"]
 
 [tools.claude."platforms.linux-arm64"]
-checksum = "sha256:0ed046476e107e47d1464330c4ab51d0e7337da99b53aa03592cad99c329887e"
+checksum = "sha256:87d2cbe7ece05e26f073f87d0cd3ff19457cc9b5b11ef244fb50933f57b46fce"
 checksum_source = "mise-versions"
-url = "https://github.com/anthropics/claude-code/releases/download/v2.1.336/claude-linux-arm64.tar.gz"
-url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/828428827"
+url = "https://github.com/anthropics/claude-code/releases/download/v2.1.340/claude-linux-arm64.tar.gz"
+url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/852097223"
 
 [tools.claude."platforms.linux-x64"]
-checksum = "sha256:e317697c3f95db4c980335a467a6947604951e977ac623691e4cb8845c37b86c"
+checksum = "sha256:78d0fe2d0c5ce23278fff9b14e3cb1e907f3bbc4026d3538c41d6e12c099aecd"
 checksum_source = "mise-versions"
-url = "https://github.com/anthropics/claude-code/releases/download/v2.1.336/claude-linux-x64.tar.gz"
-url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/828429532"
+url = "https://github.com/anthropics/claude-code/releases/download/v2.1.340/claude-linux-x64.tar.gz"
+url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/852097835"
 
 [tools.claude."platforms.macos-arm64"]
-checksum = "sha256:ded3d65bb6fd52e9c42099a50792abb4ad6b59b8a04737920c5296963df7ed72"
+checksum = "sha256:96fda964ffca41146d3e370ea55be15e773c1f4654587abd6122a9bc686b6a22"
 checksum_source = "mise-versions"
-url = "https://github.com/anthropics/claude-code/releases/download/v2.1.336/claude-darwin-arm64.tar.gz"
-url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/828428830"
+url = "https://github.com/anthropics/claude-code/releases/download/v2.1.340/claude-darwin-arm64.tar.gz"
+url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/852097227"
