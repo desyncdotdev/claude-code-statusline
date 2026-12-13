@@ -21,7 +21,7 @@ git config core.hooksPath .githooks
 `fix` raises the patch number, `feat` the minor number, and `!` or `BREAKING CHANGE` the major number.
 After each push to `main` that passes the checks, the `release` job of the `ci` workflow opens or updates a release PR when there are unreleased changes.
 Merging that PR sets `version` in `.claude-plugin/plugin.json`, writes `CHANGELOG.md` and tags the release `vX.Y.Z`.
-Never edit `version`, `CHANGELOG.md` or `.release-please-manifest.json` by hand.
+Never edit `version`, `CHANGELOG.md` or `.github/.release-please-manifest.json` by hand.
 
 The job runs release-please as `desyncdotdev`, the GitHub App for bot actions in the `desyncdotdev` org, so the app opens the release PRs. Its client ID is the `BOT_CLIENT_ID` variable and its private key the `BOT_PRIVATE_KEY` secret, both set on the org.
 
