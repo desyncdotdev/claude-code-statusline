@@ -1,5 +1,31 @@
 # Changelog
 
+## [0.2.0](https://github.com/desyncdotdev/claude-code-statusline/compare/v0.1.1...v0.2.0) (2026-12-14)
+
+
+### Features
+
+* show the status line as aligned, labelled rows ([#21](https://github.com/desyncdotdev/claude-code-statusline/issues/21)) ([31c39cb](https://github.com/desyncdotdev/claude-code-statusline/commit/31c39cbe27eac14981ec0e6d5e0ca57dc06f32ae))
+
+
+### Dependencies
+
+* update dependency claude to v2.1.340 ([#16](https://github.com/desyncdotdev/claude-code-statusline/issues/16)) ([57e25db](https://github.com/desyncdotdev/claude-code-statusline/commit/57e25db5dcc5913af81bf986277caf071f1f63e2))
+* update dependency claude to v2.1.346 ([#19](https://github.com/desyncdotdev/claude-code-statusline/issues/19)) ([678ddc4](https://github.com/desyncdotdev/claude-code-statusline/commit/678ddc418c591b906958f91235e516dbc1a144dd))
+* update jdx/mise-action action to v5.5.0 ([#17](https://github.com/desyncdotdev/claude-code-statusline/issues/17)) ([d740c39](https://github.com/desyncdotdev/claude-code-statusline/commit/d740c39575e0de24ce8ce1641c50d86262513dc6))
+
+
+### CI
+
+* limit the release token to contents and pull requests ([#12](https://github.com/desyncdotdev/claude-code-statusline/issues/12)) ([a01a503](https://github.com/desyncdotdev/claude-code-statusline/commit/a01a503608117ec4b06d128d46fc2491b6b61f70))
+* list deps updates in the release notes ([#15](https://github.com/desyncdotdev/claude-code-statusline/issues/15)) ([082d572](https://github.com/desyncdotdev/claude-code-statusline/commit/082d5728fc8980f621d64ab4cfa50dfac9b18bd0))
+* use the latest mise instead of a pinned version ([#14](https://github.com/desyncdotdev/claude-code-statusline/issues/14)) ([e9abe1f](https://github.com/desyncdotdev/claude-code-statusline/commit/e9abe1f2fa9a4ab667c37fed05ff3a5e4dd91948))
+
+
+### Miscellaneous
+
+* move repository config into .github ([#20](https://github.com/desyncdotdev/claude-code-statusline/issues/20)) ([331c5c6](https://github.com/desyncdotdev/claude-code-statusline/commit/331c5c69575324d68e4b050252093a91533ce2c3))
+
 ## [0.1.1](https://github.com/desyncdotdev/claude-code-statusline/compare/v0.1.0...v0.1.1) (2026-12-04)
 
 
