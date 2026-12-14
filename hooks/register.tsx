@@ -1,11 +1,25 @@
 import { atom, read, update } from 'claude-code'
-import type { EngineInterface, Register, SessionRateLimit } from 'claude-code'
+import type { EngineInterface, Register, SessionRateLimit, TextProps } from 'claude-code'
 
-import type { Row, Segment, SessionTally } from '../types'
+import type { Row, Segment, SessionTally, Tone } from '../types'
 import { modelName, type RateWindow, render } from './line'
 
 const REFRESH_MS = 30_000
-const TONE = { added: 'success', removed: 'error' } as const
+// Theme keys, so the line follows the person's theme.
+const TONE: Record<Tone, TextProps> = {
+  label: { color: 'subtle' },
+  place: { bold: true },
+  worktree: { color: 'warning' },
+  branch: { color: 'claude' },
+  model: { color: 'claude', bold: true },
+  muted: { dimColor: true },
+  faint: { color: 'subtle' },
+  added: { color: 'success' },
+  removed: { color: 'error' },
+  good: { color: 'success' },
+  warn: { color: 'warning' },
+  bad: { color: 'error' },
+}
 
 const EMPTY_TALLY: SessionTally = { added: 0, removed: 0, effort: null }
 const tally = atom({ plugin: 'statusline', key: 'session' } as const, EMPTY_TALLY)
@@ -133,7 +147,7 @@ export const register: Register = on => {
     if (rows === null) return next(e)
 
     const { Box, Text } = $.ui.resolve(e)
-    const segment = (s: Segment) => (s.tone ? <Text color={TONE[s.tone]}>{s.text}</Text> : s.text)
+    const segment = (s: Segment) => (s.tone ? <Text {...TONE[s.tone]}>{s.text}</Text> : s.text)
 
     return (
       <Box flexDirection="column">

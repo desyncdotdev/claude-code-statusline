@@ -52,7 +52,7 @@ function engine(on: On, git: (clock: MockClock) => Promise<ProcessRunResult> = a
 
 async function placeLine($: Engine): Promise<string | undefined> {
   const ui = await $.ui.mount(HINT)
-  const text = (await ui.find({ type: 'Text', text: /📁/ }))?.text
+  const text = (await ui.find({ type: 'Text', text: /^where/ }))?.text
   await ui.unmount()
 
   return text
@@ -67,7 +67,7 @@ test('a new file counts one added line per line it holds', async ($, on) => {
   await $.session.start(START)
   await $.tool.call({ tool: 'Write', file_path: '/work/a.ts', content: 'one\ntwo\n' })
 
-  expect(await placeLine($)).toBe('📁 /work +2 -0')
+  expect(await placeLine($)).toBe('where  /work  +2 −0')
 })
 
 test('an edit held for review changes no lines', async ($, on) => {
@@ -77,7 +77,7 @@ test('an edit held for review changes no lines', async ($, on) => {
   await $.session.start(START)
   await $.tool.call(EDIT)
 
-  expect(await placeLine($)).toBe('📁 /work +0 -0')
+  expect(await placeLine($)).toBe('where  /work  +0 −0')
 })
 
 test('a /clear starts the line count over', async ($, on) => {
@@ -86,11 +86,11 @@ test('a /clear starts the line count over', async ($, on) => {
 
   await $.session.start(START)
   await $.tool.call(EDIT)
-  expect(await placeLine($)).toBe('📁 /work +1 -1')
+  expect(await placeLine($)).toBe('where  /work  +1 −1')
 
   await $.session.end({ reason: 'clear', sessionId: 'one', resume: { sessionId: 'one' } } as never)
 
-  expect(await placeLine($)).toBe('📁 /work +0 -0')
+  expect(await placeLine($)).toBe('where  /work  +0 −0')
 })
 
 test('a slow refresh never draws over a newer one', async ($, on) => {
@@ -112,5 +112,5 @@ test('a slow refresh never draws over a newer one', async ($, on) => {
   await clock.advance(1000)
   await Promise.all([started, edited])
 
-  expect(await placeLine($)).toBe('📁 /work +1 -1')
+  expect(await placeLine($)).toBe('where  /work  +1 −1')
 })

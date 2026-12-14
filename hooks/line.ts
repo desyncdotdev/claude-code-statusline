@@ -1,4 +1,4 @@
-import type { Row } from '../types'
+import type { Row, Segment } from '../types'
 
 export type RateWindow = { percentUsed: number; resetsAt: number }
 
@@ -47,7 +47,7 @@ export function breakEven(
   windowSeconds: number,
   now: number,
   withMinutes = true,
-): string | undefined {
+): Segment | undefined {
   if (w === undefined || w.resetsAt <= now) return undefined
 
   const be = Math.trunc(w.resetsAt - windowSeconds + (w.percentUsed * windowSeconds) / 100)
@@ -55,48 +55,84 @@ export function breakEven(
   const granularity = withMinutes ? 60 : 3600
   const shown = delta > 0 ? delta : Math.min(-delta, w.resetsAt - now)
 
-  if (shown < granularity) return '✅ on pace'
+  if (shown < granularity) return { text: '✓ on pace', tone: 'good' }
 
   return delta > 0
-    ? `⚠️ deficit ${formatDuration(shown, withMinutes)}`
-    : `✅ surplus ${formatDuration(shown, withMinutes)}`
+    ? { text: `▲ deficit ${formatDuration(shown, withMinutes)}`, tone: 'bad' }
+    : { text: `✓ surplus ${formatDuration(shown, withMinutes)}`, tone: 'good' }
 }
 
-function windowText(label: string, w: RateWindow | undefined, now: number, withMinutes: boolean): string | undefined {
-  if (w === undefined) return undefined
+// Meters turn amber from half full and red from 80%.
+function level(percent: number): Segment['tone'] {
+  if (percent >= 80) return 'bad'
+  if (percent >= 50) return 'warn'
 
-  return `${label} ${Math.round(w.percentUsed)}% (${formatDuration(w.resetsAt - now, withMinutes)})`
+  return undefined
+}
+
+const GAP: Segment = { text: '   ' }
+const DOT: Segment = { text: ' · ', tone: 'faint' }
+
+// Each row starts with a grey label padded to one width, so the values line up.
+const label = (text: string): Segment => ({ text: `${text.padEnd(6)} `, tone: 'label' })
+
+function percent(value: number): Segment {
+  const rounded = Math.round(value)
+
+  return { text: `${rounded}%`, tone: level(rounded) }
+}
+
+function windowSegments(
+  name: string,
+  w: RateWindow,
+  windowSeconds: number,
+  now: number,
+  withMinutes: boolean,
+): Segment[] {
+  const pace = breakEven(w, windowSeconds, now, withMinutes)
+
+  return [
+    { text: `${name} `, tone: 'muted' },
+    percent(w.percentUsed),
+    { text: ' · resets ', tone: 'muted' },
+    { text: formatDuration(w.resetsAt - now, withMinutes) },
+    ...(pace ? [DOT, pace] : []),
+  ]
 }
 
 export function render(s: Snapshot): Row[] {
-  const place = [`📁 ${s.dir}`, s.worktree && `🌳 ${s.worktree}`, s.branch && `🌿 ${s.branch}`]
-    .filter(Boolean)
-    .join(' → ')
-  // Off a subscription there are no rate-limit windows, so no ⏳ segment.
-  const windows = [windowText('5h', s.fiveHour, s.now, true), windowText('7d', s.sevenDay, s.now, false)]
-    .filter(Boolean)
-    .join(' - ')
-  const usage = [
-    s.effort ? `🤖 ${s.model} - ${s.effort}` : `🤖 ${s.model}`,
-    `🧠 ${Math.round(s.contextPercent ?? 0)}%`,
-    windows && `⏳ ${windows}`,
-    `💰 $${(s.costUsd ?? 0).toFixed(2)}`,
-  ]
-    .filter(Boolean)
-    .join(' | ')
+  const place: Segment[] = [{ text: s.dir, tone: 'place' }]
+  if (s.worktree) place.push({ text: ' › ', tone: 'faint' }, { text: `⑂ ${s.worktree}`, tone: 'worktree' })
+  if (s.branch) place.push({ text: ' › ', tone: 'faint' }, { text: `⎇ ${s.branch}`, tone: 'branch' })
 
   const rows: Row[] = [
     [
-      { text: `${place} ` },
+      label('where'),
+      ...place,
+      { text: '  ' },
       { text: `+${s.added}`, tone: 'added' },
       { text: ' ' },
-      { text: `-${s.removed}`, tone: 'removed' },
+      { text: `−${s.removed}`, tone: 'removed' },
     ],
-    [{ text: usage }],
+    [
+      label('model'),
+      { text: `✻ ${s.model}`, tone: 'model' },
+      ...(s.effort ? [{ text: ` ${s.effort}`, tone: 'muted' } as const] : []),
+      GAP,
+      { text: 'context ', tone: 'muted' },
+      percent(s.contextPercent ?? 0),
+      GAP,
+      { text: 'cost ', tone: 'muted' },
+      { text: `$${(s.costUsd ?? 0).toFixed(2)}` },
+    ],
   ]
-  const fiveBe = breakEven(s.fiveHour, FIVE_HOURS, s.now)
-  const sevenBe = breakEven(s.sevenDay, SEVEN_DAYS, s.now, false)
-  if (fiveBe || sevenBe) rows.push([{ text: `⚖️ 5h ${fiveBe ?? '–'} | 7d ${sevenBe ?? '–'}` }])
+
+  // Off a subscription there are no rate-limit windows, so no limits row.
+  const windows = [
+    s.fiveHour && windowSegments('5h', s.fiveHour, FIVE_HOURS, s.now, true),
+    s.sevenDay && windowSegments('7d', s.sevenDay, SEVEN_DAYS, s.now, false),
+  ].filter((w): w is Segment[] => w !== undefined)
+  if (windows.length > 0) rows.push([label('limits'), ...windows.flatMap((w, i) => (i > 0 ? [GAP, ...w] : w))])
 
   return rows
 }
