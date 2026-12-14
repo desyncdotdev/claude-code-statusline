@@ -4,7 +4,21 @@ export type SessionTally = {
   effort: string | null
 }
 
-export type Segment = { text: string; tone?: 'added' | 'removed' }
+export type Tone =
+  | 'label'
+  | 'place'
+  | 'worktree'
+  | 'branch'
+  | 'model'
+  | 'muted'
+  | 'faint'
+  | 'added'
+  | 'removed'
+  | 'good'
+  | 'warn'
+  | 'bad'
+
+export type Segment = { text: string; tone?: Tone }
 
 export type Row = Segment[]
 
