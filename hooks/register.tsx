@@ -7,7 +7,7 @@ import { modelName, type RateWindow, render } from './line'
 const REFRESH_MS = 30_000
 // Theme keys, so the line follows the person's theme.
 const TONE: Record<Tone, TextProps> = {
-  label: { color: 'subtle' },
+  label: { dimColor: true },
   place: { bold: true },
   worktree: { color: 'warning' },
   branch: { color: 'claude' },
