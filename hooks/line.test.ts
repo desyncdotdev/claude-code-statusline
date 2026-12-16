@@ -64,9 +64,9 @@ test('the line shows place, usage and pace', () => {
   })
 
   expect(plain(line)).toEqual([
-    'where  ~/projects/my-app › ⑂ fix-login › ⎇ fix/login-redirect  +12 −3',
-    'model  ✻ Opus 5.5 high   context 42%   cost $1.23',
-    'limits 5h 80% · resets 2h0m · ▲ deficit 1h0m   7d 40% · resets 3d5h · ✓ surplus 23h',
+    'where ~/projects/my-app › ⑂ fix-login › ⎇ fix/login-redirect  +12 −3',
+    'model ✻ Opus 5.5 high   context 42%   cost $1.23',
+    'limit 5h 80% · resets 2h0m · ▲ deficit 1h0m   7d 40% · resets 3d5h · ✓ surplus 23h',
   ])
   expect(line[0]?.filter(s => s.tone === 'added' || s.tone === 'removed')).toEqual([
     { text: '+12', tone: 'added' },
@@ -81,7 +81,7 @@ test('the line shows place, usage and pace', () => {
 test('without rate-limit readings or effort those parts are left out', () => {
   const line = render({ now: NOW, dir: '~', added: 0, removed: 0, model: 'Opus 5.5' })
 
-  expect(plain(line)).toEqual(['where  ~  +0 −0', 'model  ✻ Opus 5.5   context 0%   cost $0.00'])
+  expect(plain(line)).toEqual(['where ~  +0 −0', 'model ✻ Opus 5.5   context 0%   cost $0.00'])
 })
 
 test('a single rate-limit window shows alone', () => {
@@ -94,7 +94,7 @@ test('a single rate-limit window shows alone', () => {
     sevenDay: { percentUsed: 40, resetsAt: NOW + 3 * 86400 + 5 * 3600 },
   })
 
-  expect(plain(line)[2]).toBe('limits 7d 40% · resets 3d5h · ✓ surplus 23h')
+  expect(plain(line)[2]).toBe('limit 7d 40% · resets 3d5h · ✓ surplus 23h')
 })
 
 test('model ids read as their display names', () => {

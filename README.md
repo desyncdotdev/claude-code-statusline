@@ -9,14 +9,16 @@ A Claude Code plugin that pins a status line under the prompt. It shows:
 - The pace for each rate-limit window. A deficit is how long to stay idle to get back on pace. A surplus is how much slack you have before the reset.
 
 ```text
-where  ~/projects/my-app › ⑂ fix-login › ⎇ fix/login-redirect  +12 −3
-model  ✻ Opus 5.5 high   context 42%   cost $1.23
-limits 5h 80% · resets 2h0m · ▲ deficit 1h0m   7d 40% · resets 3d5h · ✓ surplus 23h
+where ~/projects/my-app › ⑂ fix-login › ⎇ fix/login-redirect  +12 −3
+model ✻ Opus 5.5 high   context 42%   cost $1.23
+limit 5h 80% · resets 2h0m · ▲ deficit 1h0m   7d 40% · resets 3d5h · ✓ surplus 23h
 ```
 
-The labels are grey and only the values carry colour, in your theme's colours. The context and limit percentages turn amber from 50% and red from 80%. Without a subscription there are no rate limits, so the `limits` row is left out.
+The labels are grey and only the values carry colour, in your theme's colours. The context and limit percentages turn amber from 50% and red from 80%. Without a subscription there are no rate limits, so the `limit` row is left out.
 
 The line refreshes after each model request and tool call, and every 30 seconds.
+
+Claude Code reads the rate-limit use from each session's own API responses. Your sessions share their latest reading with each other, so a session you are not using shows the use from your other sessions within 30 seconds, and a new session shows it before its first request. A window whose reset time has passed is left out until a session reads it again.
 
 ## Install
 

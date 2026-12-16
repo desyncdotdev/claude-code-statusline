@@ -74,7 +74,7 @@ const GAP: Segment = { text: '   ' }
 const DOT: Segment = { text: ' · ', tone: 'faint' }
 
 // Each row starts with a grey label padded to one width, so the values line up.
-const label = (text: string): Segment => ({ text: `${text.padEnd(6)} `, tone: 'label' })
+const label = (text: string): Segment => ({ text: `${text.padEnd(5)} `, tone: 'label' })
 
 function percent(value: number): Segment {
   const rounded = Math.round(value)
@@ -127,12 +127,12 @@ export function render(s: Snapshot): Row[] {
     ],
   ]
 
-  // Off a subscription there are no rate-limit windows, so no limits row.
+  // Off a subscription there are no rate-limit windows, so no limit row.
   const windows = [
     s.fiveHour && windowSegments('5h', s.fiveHour, FIVE_HOURS, s.now, true),
     s.sevenDay && windowSegments('7d', s.sevenDay, SEVEN_DAYS, s.now, false),
   ].filter((w): w is Segment[] => w !== undefined)
-  if (windows.length > 0) rows.push([label('limits'), ...windows.flatMap((w, i) => (i > 0 ? [GAP, ...w] : w))])
+  if (windows.length > 0) rows.push([label('limit'), ...windows.flatMap((w, i) => (i > 0 ? [GAP, ...w] : w))])
 
   return rows
 }
