@@ -80,3 +80,29 @@ test('a measured reading is saved for the other sessions', async ($, on) => {
   expect(store.get('rateLimits')).toEqual(limits(75))
   expect(await limitsLine($)).toContain('5h 75% · resets 2h0m')
 })
+
+test('a new session draws the saved reading before its first request', async ($, on) => {
+  engine(on, [], new Map([['rateLimits', limits(60)]]))
+
+  await $.session.start(START)
+
+  expect(await limitsLine($)).toContain('5h 60% · resets 2h0m')
+})
+
+test('a saved window past its reset gives way to the session\'s own', async ($, on) => {
+  const past = [{ kind: 'five_hour', percentUsed: 90, resetsAt: new Date(NOW - 60_000).toISOString() }]
+  engine(on, limits(10), new Map([['rateLimits', past]]))
+
+  await $.session.start(START)
+
+  expect(await limitsLine($)).toContain('5h 10% · resets 2h0m')
+})
+
+test('a window past its reset is not drawn', async ($, on) => {
+  const past = [{ kind: 'five_hour', percentUsed: 90, resetsAt: new Date(NOW - 60_000).toISOString() }]
+  engine(on, [], new Map([['rateLimits', past]]))
+
+  await $.session.start(START)
+
+  expect(await limitsLine($)).toBeUndefined()
+})
