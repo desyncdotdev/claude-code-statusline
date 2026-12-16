@@ -47,9 +47,9 @@ function engine(on: On, own: SessionRateLimit[], store = new Map<string, unknown
   return store
 }
 
-async function limitsLine($: Engine): Promise<string | undefined> {
+async function limitLine($: Engine): Promise<string | undefined> {
   const ui = await $.ui.mount(HINT)
-  const text = (await ui.find({ type: 'Text', text: /^limits / }))?.text
+  const text = (await ui.find({ type: 'Text', text: /^limit / }))?.text
   await ui.unmount()
 
   return text
@@ -60,7 +60,7 @@ test('an idle session draws the reading another session saved', async ($, on) =>
 
   await $.session.start(START)
 
-  expect(await limitsLine($)).toContain('5h 60% · resets 2h0m')
+  expect(await limitLine($)).toContain('5h 60% · resets 2h0m')
 })
 
 test('a session draws its own reading while none is saved', async ($, on) => {
@@ -68,7 +68,7 @@ test('a session draws its own reading while none is saved', async ($, on) => {
 
   await $.session.start(START)
 
-  expect(await limitsLine($)).toContain('5h 10% · resets 2h0m')
+  expect(await limitLine($)).toContain('5h 10% · resets 2h0m')
 })
 
 test('a measured reading is saved for the other sessions', async ($, on) => {
@@ -78,7 +78,7 @@ test('a measured reading is saved for the other sessions', async ($, on) => {
   await $.session.measure({ context: { window: 200_000, percent: 10 }, rateLimits: limits(75), changed: ['rateLimits'] })
 
   expect(store.get('rateLimits')).toEqual(limits(75))
-  expect(await limitsLine($)).toContain('5h 75% · resets 2h0m')
+  expect(await limitLine($)).toContain('5h 75% · resets 2h0m')
 })
 
 test('a new session draws the saved reading before its first request', async ($, on) => {
@@ -86,7 +86,7 @@ test('a new session draws the saved reading before its first request', async ($,
 
   await $.session.start(START)
 
-  expect(await limitsLine($)).toContain('5h 60% · resets 2h0m')
+  expect(await limitLine($)).toContain('5h 60% · resets 2h0m')
 })
 
 test('a saved window past its reset gives way to the session\'s own', async ($, on) => {
@@ -95,7 +95,7 @@ test('a saved window past its reset gives way to the session\'s own', async ($, 
 
   await $.session.start(START)
 
-  expect(await limitsLine($)).toContain('5h 10% · resets 2h0m')
+  expect(await limitLine($)).toContain('5h 10% · resets 2h0m')
 })
 
 test('a window past its reset is not drawn', async ($, on) => {
@@ -104,5 +104,5 @@ test('a window past its reset is not drawn', async ($, on) => {
 
   await $.session.start(START)
 
-  expect(await limitsLine($)).toBeUndefined()
+  expect(await limitLine($)).toBeUndefined()
 })
