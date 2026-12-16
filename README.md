@@ -18,6 +18,8 @@ The labels are grey and only the values carry colour, in your theme's colours. T
 
 The line refreshes after each model request and tool call, and every 30 seconds.
 
+Claude Code reads the rate-limit use from each session's own API responses. Your sessions share their latest reading with each other, so a session you are not using shows the use from your other sessions within 30 seconds.
+
 ## Install
 
 At the prompt of a Claude Code terminal session:

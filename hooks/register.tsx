@@ -5,6 +5,7 @@ import type { Row, Segment, SessionTally, Tone } from '../types'
 import { modelName, type RateWindow, render } from './line'
 
 const REFRESH_MS = 30_000
+const SHARED_LIMITS = 'rateLimits'
 // Theme keys, so the line follows the person's theme.
 const TONE: Record<Tone, TextProps> = {
   label: { dimColor: true },
@@ -81,6 +82,29 @@ function rateWindow(limits: readonly SessionRateLimit[], kind: string): RateWind
   return { percentUsed: found.percentUsed, resetsAt: Number.isNaN(resetsAt) ? 0 : resetsAt }
 }
 
+// A session reads the rate limits only from its own API responses, so an idle
+// one would keep its last reading while other sessions use up the same limits.
+// Each session saves the readings it measures to the store that all sessions
+// share, and draws the newest one saved.
+function isRateLimits(value: unknown): value is SessionRateLimit[] {
+  return (
+    Array.isArray(value) &&
+    value.every(
+      limit =>
+        typeof limit === 'object' &&
+        limit !== null &&
+        typeof limit.kind === 'string' &&
+        typeof limit.percentUsed === 'number',
+    )
+  )
+}
+
+async function sharedLimits($: EngineInterface, own: readonly SessionRateLimit[]): Promise<readonly SessionRateLimit[]> {
+  const shared = await $.store.get(SHARED_LIMITS).catch(() => undefined)
+
+  return isRateLimits(shared) && shared.length > 0 ? shared : own
+}
+
 // Refreshes come from the timer, each step and each tool call, often several
 // at once. They run one at a time, and one that a newer request supersedes
 // is skipped, so a slow git call never writes stale rows over newer ones.
@@ -104,7 +128,7 @@ async function draw($: EngineInterface): Promise<void> {
     $.clock.now(),
     read($, tally),
   ])
-  const place = await locate($, cwd, home)
+  const [place, limits] = await Promise.all([locate($, cwd, home), sharedLimits($, usage.rateLimits)])
 
   const rows = render({
     ...place,
@@ -114,8 +138,8 @@ async function draw($: EngineInterface): Promise<void> {
     model: modelName(model),
     effort: counts.effort ?? undefined,
     contextPercent: usage.context.percent,
-    fiveHour: rateWindow(usage.rateLimits, 'five_hour'),
-    sevenDay: rateWindow(usage.rateLimits, 'seven_day'),
+    fiveHour: rateWindow(limits, 'five_hour'),
+    sevenDay: rateWindow(limits, 'seven_day'),
     costUsd: usage.cost?.usd,
   })
   await update($, shown, () => rows)
@@ -177,6 +201,14 @@ export const register: Register = on => {
     }
 
     return ended
+  })
+
+  on('session.measure', { changed: 'rateLimits' }, async ($, e, next) => {
+    const measured = await next(e)
+    if (e.rateLimits.length > 0) await $.store.set(SHARED_LIMITS, e.rateLimits).catch(() => undefined)
+    await refresh($)
+
+    return measured
   })
 
   on('turn.step', async function* ($, e, next) {
