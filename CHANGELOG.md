@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.3.0](https://github.com/desyncdotdev/claude-code-statusline/compare/v0.2.0...v0.3.0) (2026-12-16)
+
+
+### Features
+
+* share rate-limit use between sessions ([#26](https://github.com/desyncdotdev/claude-code-statusline/issues/26)) ([1dede28](https://github.com/desyncdotdev/claude-code-statusline/commit/1dede281c010dee0c22d9be908198af09e91ee9e))
+
+
+### Dependencies
+
+* update dependency claude to v2.1.347 ([#22](https://github.com/desyncdotdev/claude-code-statusline/issues/22)) ([6a97667](https://github.com/desyncdotdev/claude-code-statusline/commit/6a97667e14b966d800a0f4c18f1e659059979335))
+* update dependency claude to v2.1.348 ([#25](https://github.com/desyncdotdev/claude-code-statusline/issues/25)) ([8bd170b](https://github.com/desyncdotdev/claude-code-statusline/commit/8bd170b1dc45908b325b46c3a404241735bcbabb))
+* update github actions ([#23](https://github.com/desyncdotdev/claude-code-statusline/issues/23)) ([4d57f38](https://github.com/desyncdotdev/claude-code-statusline/commit/4d57f3883efc1b16f41b765895efdd59e1ad49be))
+
 ## [0.2.0](https://github.com/desyncdotdev/claude-code-statusline/compare/v0.1.1...v0.2.0) (2026-12-14)
 
 
