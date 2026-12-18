@@ -1,5 +1,5 @@
 [tools]
-claude = "2.1.351"
+claude = "2.1.352"
 
 [settings]
 lockfile = true
