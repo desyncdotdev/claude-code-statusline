@@ -2,9 +2,17 @@ import type { Row, Segment } from '../types'
 
 export type RateWindow = { percentUsed: number; resetsAt: number }
 
-// The main conversation's prompt cache. `expiresAt` is in seconds, absent when
-// nothing is cached; `recacheUsd` is what a cold cache adds to the next request.
-export type PromptCache = { isWarm: boolean; expiresAt?: number; recacheUsd?: number }
+// The main conversation's prompt cache. Times are in seconds: `expiresAt` is
+// absent when nothing is cached, and `ttl` is how long an entry lives.
+// `recacheUsd` is what a cold cache adds to the next request, and `missed`
+// says why the last request that missed did, until the next prompt.
+export type PromptCache = {
+  isWarm: boolean
+  expiresAt?: number
+  ttl: number
+  recacheUsd?: number
+  missed?: string[]
+}
 
 export type Snapshot = {
   now: number
@@ -24,8 +32,9 @@ export type Snapshot = {
 
 const FIVE_HOURS = 5 * 3600
 const SEVEN_DAYS = 7 * 86400
-// The cache row turns amber this long before the cache expires.
-const COOLING = 10 * 60
+// The cache row turns amber for the last sixth of the cache's lifetime:
+// 10 minutes of an hour, 50 seconds of five minutes.
+export const coolingFor = (ttl: number) => ttl / 6
 
 export function modelName(id: string): string {
   const found = /^claude-([a-z]+)-(\d+)(?:-(\d+))?(?:-\d{8})?(\[1m\])?$/.exec(id)
@@ -109,7 +118,35 @@ function windowSegments(
 
 // Under an hour the cache's time left reads as minutes alone, as in `52m`.
 function minutes(seconds: number): string {
+  if (seconds < 60) return '<1m'
+
   return formatDuration(seconds).replace(/^0h/, '')
+}
+
+const MISS_WORDS: Record<string, string> = {
+  system_prompt_changed: 'system prompt changed',
+  tools_changed: 'tools changed',
+  model_changed: 'model changed',
+  fast_mode_changed: 'fast mode changed',
+  cache_scope_or_ttl_changed: 'cache settings changed',
+  betas_changed: 'API features changed',
+  effort_changed: 'effort changed',
+  thinking_mode_changed: 'thinking changed',
+  thinking_display_changed: 'thinking display changed',
+  auto_mode_changed: 'auto mode changed',
+  overage_changed: 'overage changed',
+  extra_body_changed: 'request settings changed',
+  defer_loading_changed: 'tool loading changed',
+  messages_rewritten: 'conversation rewritten',
+  ttl_expired_5m: 'expired',
+  ttl_expired_1h: 'expired',
+  likely_server_side: 'server side',
+}
+
+export function missWords(causes: readonly string[]): string {
+  const words = [...new Set(causes.map(cause => MISS_WORDS[cause] ?? 'unknown cause'))]
+
+  return words.length > 0 ? words.join(', ') : 'unknown cause'
 }
 
 function money(usd: number): string {
@@ -120,16 +157,19 @@ export function cacheSegments(cache: PromptCache, now: number): Segment[] | unde
   const left = cache.expiresAt === undefined ? undefined : cache.expiresAt - now
   const isWarm = left === undefined ? cache.isWarm : left > 0
   const cost = cache.recacheUsd
+  const missed: Segment[] = cache.missed
+    ? [DOT, { text: 'missed: ', tone: 'muted' }, { text: missWords(cache.missed), tone: 'warn' }]
+    : []
 
   if (!isWarm) {
     const next: Segment[] =
       cost === undefined ? [] : [DOT, { text: 'next request ', tone: 'muted' }, { text: money(cost), tone: 'bad' }]
 
-    return [{ text: '✕ cold', tone: 'bad' }, ...next]
+    return [{ text: '✕ cold', tone: 'bad' }, ...next, ...missed]
   }
   if (left === undefined) return undefined
 
-  const isCooling = left <= COOLING
+  const isCooling = left <= coolingFor(cache.ttl)
   const tone = isCooling ? 'warn' : undefined
 
   return [
@@ -137,6 +177,7 @@ export function cacheSegments(cache: PromptCache, now: number): Segment[] | unde
     ...(isCooling ? [] : [DOT, { text: 'expires ', tone: 'muted' } as const]),
     { text: minutes(left), tone },
     ...(cost === undefined ? [] : [DOT, { text: 'cold costs ', tone: 'muted' } as const, { text: money(cost) }]),
+    ...missed,
   ]
 }
 
