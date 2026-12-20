@@ -103,3 +103,38 @@ test('model ids read as their display names', () => {
   expect(modelName('claude-fable-5-1[1m]')).toBe('Fable 5.1 (1M context)')
   expect(modelName('some-gateway-model')).toBe('some-gateway-model')
 })
+
+const BASE = { now: NOW, dir: '~', added: 0, removed: 0, model: 'Opus 5.5' }
+
+test('a warm cache shows when it expires and what going cold costs', () => {
+  const line = render({ ...BASE, cache: { isWarm: true, expiresAt: NOW + 52 * 60, recacheUsd: 3.276 } })
+
+  expect(plain(line)[2]).toBe('cache ✓ warm · expires 52m · cold costs +$3.28')
+})
+
+test('a cache in its last ten minutes turns amber', () => {
+  const line = render({ ...BASE, cache: { isWarm: true, expiresAt: NOW + 8 * 60, recacheUsd: 3.276 } })
+
+  expect(plain(line)[2]).toBe('cache ▲ expires 8m · cold costs +$3.28')
+  expect(line[2]?.filter(s => s.tone === 'warn').map(s => s.text)).toEqual(['▲ expires ', '8m'])
+})
+
+test('a cache past its expiry is cold, with the cost of the next request in red', () => {
+  const line = render({ ...BASE, cache: { isWarm: true, expiresAt: NOW - 60, recacheUsd: 3.276 } })
+
+  expect(plain(line)[2]).toBe('cache ✕ cold · next request +$3.28')
+  expect(line[2]?.filter(s => s.tone === 'bad').map(s => s.text)).toEqual(['✕ cold', '+$3.28'])
+})
+
+test('without a price the cache row leaves the cost out', () => {
+  const warm = render({ ...BASE, cache: { isWarm: true, expiresAt: NOW + 3600 } })
+  const cold = render({ ...BASE, cache: { isWarm: false } })
+
+  expect(plain(warm)[2]).toBe('cache ✓ warm · expires 1h0m')
+  expect(plain(cold)[2]).toBe('cache ✕ cold')
+})
+
+test('before anything is cached there is no cache row', () => {
+  expect(render({ ...BASE, cache: { isWarm: true } })).toHaveLength(2)
+  expect(render(BASE)).toHaveLength(2)
+})

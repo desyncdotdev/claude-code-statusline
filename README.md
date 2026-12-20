@@ -7,14 +7,18 @@ A Claude Code plugin that pins a status line under the prompt. It shows:
 - The model, the effort level, the context window use and the session cost.
 - The 5-hour and 7-day rate-limit use, with the time until each resets.
 - The pace for each rate-limit window. A deficit is how long to stay idle to get back on pace. A surplus is how much slack you have before the reset.
+- The prompt cache: how long until it expires, and the estimated extra cost of the next request once it has.
 
 ```text
 where ~/projects/my-app › ⑂ fix-login › ⎇ fix/login-redirect  +12 −3
 model ✻ Opus 5.5 high   context 42%   cost $1.23
 limit 5h 80% · resets 2h0m · ▲ deficit 1h0m   7d 40% · resets 3d5h · ✓ surplus 23h
+cache ✓ warm · expires 52m · cold costs +$3.28
 ```
 
 The labels are grey and only the values carry colour, in your theme's colours. The context and limit percentages turn amber from 50% and red from 80%. Without a subscription there are no rate limits, so the `limit` row is left out.
+
+The `cache` row turns amber in the last 10 minutes before the cache expires (`▲ expires 8m`) and red once it has (`✕ cold · next request +$3.28`). When the cache expires, the next request writes the whole context to the cache again instead of reading it from there. The extra cost is the difference between the two, at the list prices for the model in [`hooks/price.ts`](hooks/price.ts). It is an estimate, and on a subscription it is what the API would charge, not what you pay. A model missing from that table gets no cost. The row appears after the first response, once something is cached.
 
 The line refreshes after each model request and tool call, and every 30 seconds.
 
