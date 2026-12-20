@@ -18,7 +18,7 @@ cache ✓ warm · expires 52m · cold costs +$3.28
 
 The labels are grey and only the values carry colour, in your theme's colours. The context and limit percentages turn amber from 50% and red from 80%. Without a subscription there are no rate limits, so the `limit` row is left out.
 
-The `cache` row turns amber in the last 10 minutes before the cache expires (`▲ expires 8m`) and red once it has (`✕ cold · next request +$3.28`). When the cache expires, the next request writes the whole context to the cache again instead of reading it from there. The extra cost is the difference between the two, at the list prices for the model in [`hooks/price.ts`](hooks/price.ts). It is an estimate, and on a subscription it is what the API would charge, not what you pay. A model missing from that table gets no cost. The row appears after the first response, once something is cached.
+The `cache` row turns amber for the last sixth of the cache's lifetime, which is 10 minutes of a 1-hour cache or 50 seconds of a 5-minute one (`▲ expires 8m`), and red once it has expired (`✕ cold · next request +$3.28`). After a request that missed the cache, the row says why until your next prompt, for example `missed: model changed` or `missed: expired`. When the cache expires, the next request writes the whole context to the cache again instead of reading it from there. The extra cost is the difference between the two, at the list prices for the model in [`hooks/price.ts`](hooks/price.ts). It is an estimate, and on a subscription it is what the API would charge, not what you pay. A model missing from that table gets no cost. The row appears after the first response, once something is cached.
 
 The line refreshes after each model request and tool call, and every 30 seconds.
 

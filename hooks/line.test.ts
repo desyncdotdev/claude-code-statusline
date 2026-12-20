@@ -1,7 +1,7 @@
 import { expect, test } from 'claude-code/testing'
 
 import type { Row } from '../types'
-import { breakEven, formatDuration, modelName, render } from './line'
+import { breakEven, formatDuration, missWords, modelName, render } from './line'
 
 const plain = (rows: Row[]) => rows.map(row => row.map(s => s.text).join(''))
 
@@ -104,37 +104,64 @@ test('model ids read as their display names', () => {
   expect(modelName('some-gateway-model')).toBe('some-gateway-model')
 })
 
+const HOUR = 3600
 const BASE = { now: NOW, dir: '~', added: 0, removed: 0, model: 'Opus 5.5' }
 
 test('a warm cache shows when it expires and what going cold costs', () => {
-  const line = render({ ...BASE, cache: { isWarm: true, expiresAt: NOW + 52 * 60, recacheUsd: 3.276 } })
+  const line = render({ ...BASE, cache: { ttl: HOUR, isWarm: true, expiresAt: NOW + 52 * 60, recacheUsd: 3.276 } })
 
   expect(plain(line)[2]).toBe('cache ✓ warm · expires 52m · cold costs +$3.28')
 })
 
 test('a cache in its last ten minutes turns amber', () => {
-  const line = render({ ...BASE, cache: { isWarm: true, expiresAt: NOW + 8 * 60, recacheUsd: 3.276 } })
+  const line = render({ ...BASE, cache: { ttl: HOUR, isWarm: true, expiresAt: NOW + 8 * 60, recacheUsd: 3.276 } })
 
   expect(plain(line)[2]).toBe('cache ▲ expires 8m · cold costs +$3.28')
   expect(line[2]?.filter(s => s.tone === 'warn').map(s => s.text)).toEqual(['▲ expires ', '8m'])
 })
 
 test('a cache past its expiry is cold, with the cost of the next request in red', () => {
-  const line = render({ ...BASE, cache: { isWarm: true, expiresAt: NOW - 60, recacheUsd: 3.276 } })
+  const line = render({ ...BASE, cache: { ttl: HOUR, isWarm: true, expiresAt: NOW - 60, recacheUsd: 3.276 } })
 
   expect(plain(line)[2]).toBe('cache ✕ cold · next request +$3.28')
   expect(line[2]?.filter(s => s.tone === 'bad').map(s => s.text)).toEqual(['✕ cold', '+$3.28'])
 })
 
 test('without a price the cache row leaves the cost out', () => {
-  const warm = render({ ...BASE, cache: { isWarm: true, expiresAt: NOW + 3600 } })
-  const cold = render({ ...BASE, cache: { isWarm: false } })
+  const warm = render({ ...BASE, cache: { ttl: HOUR, isWarm: true, expiresAt: NOW + 3600 } })
+  const cold = render({ ...BASE, cache: { ttl: HOUR, isWarm: false } })
 
   expect(plain(warm)[2]).toBe('cache ✓ warm · expires 1h0m')
   expect(plain(cold)[2]).toBe('cache ✕ cold')
 })
 
 test('before anything is cached there is no cache row', () => {
-  expect(render({ ...BASE, cache: { isWarm: true } })).toHaveLength(2)
+  expect(render({ ...BASE, cache: { ttl: HOUR, isWarm: true } })).toHaveLength(2)
   expect(render(BASE)).toHaveLength(2)
+})
+
+test('a five-minute cache turns amber for its last 50 seconds', () => {
+  const cooling = render({ ...BASE, cache: { ttl: 300, isWarm: true, expiresAt: NOW + 45 } })
+  const warm = render({ ...BASE, cache: { ttl: 300, isWarm: true, expiresAt: NOW + 4 * 60 } })
+
+  expect(plain(cooling)[2]).toBe('cache ▲ expires <1m')
+  expect(plain(warm)[2]).toBe('cache ✓ warm · expires 4m')
+})
+
+test('the row says why the last request missed the cache', () => {
+  const warm = render({
+    ...BASE,
+    cache: { ttl: HOUR, isWarm: true, expiresAt: NOW + 59 * 60, recacheUsd: 3.276, missed: ['model_changed'] },
+  })
+  const cold = render({ ...BASE, cache: { ttl: HOUR, isWarm: false, missed: ['ttl_expired_1h'] } })
+
+  expect(plain(warm)[2]).toBe('cache ✓ warm · expires 59m · cold costs +$3.28 · missed: model changed')
+  expect(plain(cold)[2]).toBe('cache ✕ cold · missed: expired')
+})
+
+test('miss causes read in plain words, each once', () => {
+  expect(missWords(['effort_changed', 'thinking_mode_changed'])).toBe('effort changed, thinking changed')
+  expect(missWords(['ttl_expired_5m', 'ttl_expired_1h'])).toBe('expired')
+  expect(missWords(['unknown'])).toBe('unknown cause')
+  expect(missWords([])).toBe('unknown cause')
 })
