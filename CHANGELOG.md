@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.4.0](https://github.com/desyncdotdev/claude-code-statusline/compare/v0.3.0...v0.4.0) (2026-12-20)
+
+
+### Features
+
+* say why the cache missed and warn by the cache's lifetime ([#35](https://github.com/desyncdotdev/claude-code-statusline/issues/35)) ([a1ac618](https://github.com/desyncdotdev/claude-code-statusline/commit/a1ac61812a4a9d0e8d76e9e4e3a2e3df372f9f3d))
+* show the prompt cache and the cost of letting it expire ([#34](https://github.com/desyncdotdev/claude-code-statusline/issues/34)) ([1f69f31](https://github.com/desyncdotdev/claude-code-statusline/commit/1f69f312614ca160fe4700f1774ef0e4b8cfae2a))
+
+
+### Dependencies
+
+* update dependency claude to v2.1.350 ([#27](https://github.com/desyncdotdev/claude-code-statusline/issues/27)) ([7fc03e7](https://github.com/desyncdotdev/claude-code-statusline/commit/7fc03e79227d57b40b0005e976cc30f68ceb49dc))
+* update dependency claude to v2.1.351 ([#29](https://github.com/desyncdotdev/claude-code-statusline/issues/29)) ([48de894](https://github.com/desyncdotdev/claude-code-statusline/commit/48de8948cfac025801fd7c6f76d4952a493eef72))
+* update dependency claude to v2.1.352 ([#32](https://github.com/desyncdotdev/claude-code-statusline/issues/32)) ([cf82c1c](https://github.com/desyncdotdev/claude-code-statusline/commit/cf82c1c0a504330ff059820a0934168dea37f51e))
+* update dependency claude to v2.1.353 ([#33](https://github.com/desyncdotdev/claude-code-statusline/issues/33)) ([189a43a](https://github.com/desyncdotdev/claude-code-statusline/commit/189a43ab51a52aaca4079b88268aa2b013e2c21b))
+* update googleapis/release-please-action action to v5.0.2 ([#30](https://github.com/desyncdotdev/claude-code-statusline/issues/30)) ([102d610](https://github.com/desyncdotdev/claude-code-statusline/commit/102d610f3f4717ee8654c2ad70e92e9e417a6907))
+
 ## [0.3.0](https://github.com/desyncdotdev/claude-code-statusline/compare/v0.2.0...v0.3.0) (2026-12-16)
 
 
