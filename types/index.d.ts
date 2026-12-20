@@ -4,6 +4,10 @@ export type SessionTally = {
   effort: string | null
 }
 
+// Why the last request that missed the prompt cache missed, in the engine's
+// words (`model_changed`, `ttl_expired_1h`, ...).
+export type CacheMiss = { causes: string[] }
+
 export type Tone =
   | 'label'
   | 'place'
@@ -24,6 +28,6 @@ export type Row = Segment[]
 
 declare module 'claude-code' {
   interface PluginState {
-    statusline: { session: SessionTally; rows: Row[] | null }
+    statusline: { session: SessionTally; rows: Row[] | null; miss: CacheMiss | null }
   }
 }
