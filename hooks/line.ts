@@ -2,6 +2,10 @@ import type { Row, Segment } from '../types'
 
 export type RateWindow = { percentUsed: number; resetsAt: number }
 
+// The main conversation's prompt cache. `expiresAt` is in seconds, absent when
+// nothing is cached; `recacheUsd` is what a cold cache adds to the next request.
+export type PromptCache = { isWarm: boolean; expiresAt?: number; recacheUsd?: number }
+
 export type Snapshot = {
   now: number
   dir: string
@@ -15,10 +19,13 @@ export type Snapshot = {
   fiveHour?: RateWindow
   sevenDay?: RateWindow
   costUsd?: number
+  cache?: PromptCache
 }
 
 const FIVE_HOURS = 5 * 3600
 const SEVEN_DAYS = 7 * 86400
+// The cache row turns amber this long before the cache expires.
+const COOLING = 10 * 60
 
 export function modelName(id: string): string {
   const found = /^claude-([a-z]+)-(\d+)(?:-(\d+))?(?:-\d{8})?(\[1m\])?$/.exec(id)
@@ -100,6 +107,39 @@ function windowSegments(
   ]
 }
 
+// Under an hour the cache's time left reads as minutes alone, as in `52m`.
+function minutes(seconds: number): string {
+  return formatDuration(seconds).replace(/^0h/, '')
+}
+
+function money(usd: number): string {
+  return `+$${usd.toFixed(2)}`
+}
+
+export function cacheSegments(cache: PromptCache, now: number): Segment[] | undefined {
+  const left = cache.expiresAt === undefined ? undefined : cache.expiresAt - now
+  const isWarm = left === undefined ? cache.isWarm : left > 0
+  const cost = cache.recacheUsd
+
+  if (!isWarm) {
+    const next: Segment[] =
+      cost === undefined ? [] : [DOT, { text: 'next request ', tone: 'muted' }, { text: money(cost), tone: 'bad' }]
+
+    return [{ text: '✕ cold', tone: 'bad' }, ...next]
+  }
+  if (left === undefined) return undefined
+
+  const isCooling = left <= COOLING
+  const tone = isCooling ? 'warn' : undefined
+
+  return [
+    isCooling ? { text: '▲ expires ', tone: 'warn' } : { text: '✓ warm', tone: 'good' },
+    ...(isCooling ? [] : [DOT, { text: 'expires ', tone: 'muted' } as const]),
+    { text: minutes(left), tone },
+    ...(cost === undefined ? [] : [DOT, { text: 'cold costs ', tone: 'muted' } as const, { text: money(cost) }]),
+  ]
+}
+
 export function render(s: Snapshot): Row[] {
   const place: Segment[] = [{ text: s.dir, tone: 'place' }]
   if (s.worktree) place.push({ text: ' › ', tone: 'faint' }, { text: `⑂ ${s.worktree}`, tone: 'worktree' })
@@ -133,6 +173,10 @@ export function render(s: Snapshot): Row[] {
     s.sevenDay && windowSegments('7d', s.sevenDay, SEVEN_DAYS, s.now, false),
   ].filter((w): w is Segment[] => w !== undefined)
   if (windows.length > 0) rows.push([label('limit'), ...windows.flatMap((w, i) => (i > 0 ? [GAP, ...w] : w))])
+
+  // Before the first response nothing is cached, so no cache row.
+  const cache = s.cache && cacheSegments(s.cache, s.now)
+  if (cache) rows.push([label('cache'), ...cache])
 
   return rows
 }

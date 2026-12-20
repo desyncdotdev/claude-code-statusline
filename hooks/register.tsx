@@ -1,8 +1,9 @@
 import { atom, read, update } from 'claude-code'
-import type { EngineInterface, Register, SessionRateLimit, TextProps } from 'claude-code'
+import type { EngineInterface, Register, SessionPromptCache, SessionRateLimit, TextProps } from 'claude-code'
 
 import type { Row, Segment, SessionTally, Tone } from '../types'
-import { modelName, type RateWindow, render } from './line'
+import { modelName, type PromptCache, type RateWindow, render } from './line'
+import { recacheCost } from './price'
 
 const REFRESH_MS = 30_000
 const SHARED_LIMITS = 'rateLimits'
@@ -82,6 +83,16 @@ function rateWindow(limits: readonly SessionRateLimit[], kind: string): RateWind
   return { percentUsed: found.percentUsed, resetsAt: Number.isNaN(resetsAt) ? 0 : resetsAt }
 }
 
+function promptCache(cache: SessionPromptCache | undefined, modelId: string): PromptCache | undefined {
+  if (cache === undefined) return undefined
+
+  return {
+    isWarm: cache.isWarm,
+    expiresAt: cache.expiresAt === undefined ? undefined : cache.expiresAt / 1000,
+    recacheUsd: cache.recacheTokens === undefined ? undefined : recacheCost(modelId, cache.recacheTokens, cache.ttl),
+  }
+}
+
 // A session reads the rate limits only from its own API responses, so an idle
 // one would keep its last reading while other sessions use up the same limits.
 // Each session saves the readings it measures to the store that all sessions
@@ -154,6 +165,7 @@ async function draw($: EngineInterface): Promise<void> {
     fiveHour: rateWindow(limits, 'five_hour'),
     sevenDay: rateWindow(limits, 'seven_day'),
     costUsd: usage.cost?.usd,
+    cache: promptCache(usage.promptCache, model),
   })
   await update($, shown, () => rows)
 }
@@ -219,6 +231,13 @@ export const register: Register = on => {
   on('session.measure', { changed: 'rateLimits' }, async ($, e, next) => {
     const measured = await next(e)
     if (e.rateLimits.length > 0) await $.store.set(SHARED_LIMITS, e.rateLimits).catch(() => undefined)
+    await refresh($)
+
+    return measured
+  })
+
+  on('session.measure', { changed: 'promptCache' }, async ($, e, next) => {
+    const measured = await next(e)
     await refresh($)
 
     return measured
