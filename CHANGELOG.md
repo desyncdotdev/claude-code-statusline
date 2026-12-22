@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.0](https://github.com/desyncdotdev/statusline/compare/v0.6.0...v0.7.0) (2026-12-22)
+
+
+### Features
+
+* name the marketplace statusline ([#46](https://github.com/desyncdotdev/statusline/issues/46)) ([2f14fbd](https://github.com/desyncdotdev/statusline/commit/2f14fbd55420a912a7f9681e7de0574bb4eef86b))
+
 ## [0.6.0](https://github.com/desyncdotdev/statusline/compare/v0.5.0...v0.6.0) (2026-12-22)
 
 
