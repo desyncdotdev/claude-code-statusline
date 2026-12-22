@@ -2,7 +2,7 @@ import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register, SessionPromptCache, SessionRateLimit, TextProps, Timer } from 'claude-code'
 
 import type { CacheMiss, Row, Segment, SessionTally, Tone } from '../types'
-import { coolingFor, modelName, type PromptCache, type RateWindow, render } from './line'
+import { coolingFor, FIVE_HOURS, type Limit, modelName, type PromptCache, render, SEVEN_DAYS } from './line'
 import { gitCommand, parsePlace, type Place } from './place'
 import { recacheCost } from './price'
 
@@ -37,13 +37,13 @@ async function locate($: EngineInterface, cwd: string, home: string | undefined)
   return parsePlace(ran?.exitCode === 0 ? ran.stdout : undefined, cwd, home)
 }
 
-function rateWindow(limits: readonly SessionRateLimit[], kind: string): RateWindow | undefined {
+function rateWindow(limits: readonly SessionRateLimit[], kind: string, seconds: number): Limit[] {
   const found = limits.find(limit => limit.kind === kind)
-  if (found === undefined) return undefined
+  if (found === undefined) return []
 
   const resetsAt = found.resetsAt ? Date.parse(found.resetsAt) / 1000 : 0
 
-  return { percentUsed: found.percentUsed, resetsAt: Number.isNaN(resetsAt) ? 0 : resetsAt }
+  return [{ percentUsed: found.percentUsed, resetsAt: Number.isNaN(resetsAt) ? 0 : resetsAt, seconds }]
 }
 
 function promptCache(
@@ -146,8 +146,7 @@ async function draw($: EngineInterface): Promise<void> {
     model: modelName(model),
     effort: counts.effort ?? undefined,
     contextPercent: usage.context.percent,
-    fiveHour: rateWindow(limits, 'five_hour'),
-    sevenDay: rateWindow(limits, 'seven_day'),
+    limits: [...rateWindow(limits, 'five_hour', FIVE_HOURS), ...rateWindow(limits, 'seven_day', SEVEN_DAYS)],
     costUsd: usage.cost?.usd ?? 0,
     cache: promptCache(usage.promptCache, model, miss),
   })

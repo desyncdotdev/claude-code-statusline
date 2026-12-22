@@ -5,7 +5,7 @@ A status line under the prompt of Claude Code, the Antigravity CLI (`agy`) and t
 - The directory, the git worktree and the branch.
 - The lines added and removed this session.
 - The model, the effort level, the context window use and the session cost.
-- The 5-hour and 7-day rate-limit use, with the time until each resets.
+- The rate-limit use, with the time until each limit resets. Most plans have a 5-hour and a 7-day limit. Codex can send others, such as a 30-day one, and each shows under its own length.
 - The pace for each rate-limit window. A deficit is how long to stay idle to get back on pace. A surplus is how much slack you have before the reset.
 - The prompt cache: how long until it expires, and the estimated extra cost of the next request once it has.
 
@@ -69,7 +69,7 @@ codex plugin marketplace add desyncdotdev/claude-code-statusline
 codex plugin add statusline@claude-code-statusline
 ```
 
-Then start a new conversation, run `/statusline`, select **Choose a status line provider** and pick `statusline`. To go back to the built-in line, select **Default status line** there.
+Then start a new conversation with `/new`, or start `codex` again. A conversation that was already open cannot find the plugin and shows "Status line unavailable". In the new one, run `/statusline`, select **Choose a status line provider** and pick `statusline`. To go back to the built-in line, select **Default status line** there.
 
 ## Develop
 
