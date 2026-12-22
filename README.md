@@ -72,12 +72,16 @@ This needs Codex 0.178.0 or newer and [Node.js](https://nodejs.org) 24 or newer.
 
 ```sh
 codex plugin marketplace add desyncdotdev/statusline
-codex plugin add statusline@claude-code-statusline
+codex plugin add statusline@statusline
 ```
 
-The part after the `@` is the name of the marketplace, which differs from the name of the repository.
-
 Then start a new conversation with `/new`, or start `codex` again. A conversation that was already open cannot find the plugin and shows "Status line unavailable". In the new one, run `/statusline`, select **Choose a status line provider** and pick `statusline`. To go back to the built-in line, select **Default status line** there.
+
+### Update
+
+- **Claude Code:** run `claude plugin marketplace update statusline` and `claude plugin update statusline@statusline`, then restart Claude Code. To have it update on its own, turn on auto-update for the marketplace in `/plugin`.
+- **Antigravity CLI:** run the `agy plugin install` command again. Your `/statusline` setting stays.
+- **Codex CLI:** it updates on its own when it starts. To update right away, run `codex plugin marketplace upgrade statusline`. Then start a new conversation.
 
 ## Develop
 
