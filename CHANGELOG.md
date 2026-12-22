@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.5.0](https://github.com/desyncdotdev/claude-code-statusline/compare/v0.4.0...v0.5.0) (2026-12-22)
+
+
+### Features
+
+* add Opus 5.6 and Sonnet 5.6 prices ([#39](https://github.com/desyncdotdev/claude-code-statusline/issues/39)) ([590b133](https://github.com/desyncdotdev/claude-code-statusline/commit/590b1337829036e5c6c790559deb35afccd7e6e2))
+
+
+### Dependencies
+
+* update dependency claude to v2.1.354 ([#37](https://github.com/desyncdotdev/claude-code-statusline/issues/37)) ([fc96826](https://github.com/desyncdotdev/claude-code-statusline/commit/fc968266bb873a486088f9cf7f7d3f4b6f571b32))
+* update github actions ([#36](https://github.com/desyncdotdev/claude-code-statusline/issues/36)) ([fadbf93](https://github.com/desyncdotdev/claude-code-statusline/commit/fadbf930d3294b13bc20dc88113a64212532c645))
+
 ## [0.4.0](https://github.com/desyncdotdev/claude-code-statusline/compare/v0.3.0...v0.4.0) (2026-12-20)
 
 
