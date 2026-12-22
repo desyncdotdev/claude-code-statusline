@@ -1,6 +1,6 @@
 # claude-code-statusline
 
-A Claude Code plugin that pins a status line under the prompt. It shows:
+A status line under the prompt of Claude Code, the Antigravity CLI (`agy`) and the Codex CLI. It shows:
 
 - The directory, the git worktree and the branch.
 - The lines added and removed this session.
@@ -16,15 +16,25 @@ limit 5h 80% · resets 2h0m · ▲ deficit 1h0m   7d 40% · resets 3d5h · ✓ s
 cache ✓ warm · expires 52m · cold costs +$3.28
 ```
 
-The labels are grey and only the values carry colour, in your theme's colours. The context and limit percentages turn amber from 50% and red from 80%. Without a subscription there are no rate limits, so the `limit` row is left out.
+The lines added and removed and the `cache` row are only in Claude Code, because the other two do not report them.
+
+The labels are grey and only the values carry colour. Claude Code and Codex use your theme's colours, and agy uses your terminal's. The context and limit percentages turn amber from 50% and red from 80%. A limit the CLI does not report is left out, and so is the `limit` row when there are none, for example without a subscription.
 
 The `cache` row turns amber for the last sixth of the cache's lifetime, which is 10 minutes of a 1-hour cache or 50 seconds of a 5-minute one (`▲ expires 8m`), and red once it has expired (`✕ cold · next request +$3.28`). After a request that missed the cache, the row says why until your next prompt, for example `missed: model changed` or `missed: expired`. When the cache expires, the next request writes the whole context to the cache again instead of reading it from there. The extra cost is the difference between the two, at the list prices for the model in [`hooks/price.ts`](hooks/price.ts). It is an estimate, and on a subscription it is what the API would charge, not what you pay. A model missing from that table gets no cost. The row appears after the first response, once something is cached.
 
-The line refreshes after each model request and tool call, and every 30 seconds.
+How often the line refreshes depends on the CLI:
+
+- **Claude Code:** after each model request and tool call, and every 30 seconds.
+- **agy:** when the agent's state changes. While agy is idle, the times stand still.
+- **Codex:** about every second.
+
+In agy, the `limit` row shows the quota that the current model uses: one for Gemini models, and one that all other models share.
 
 Claude Code reads the rate-limit use from each session's own API responses. Your sessions share their latest reading with each other, so a session you are not using shows the use from your other sessions within 30 seconds, and a new session shows it before its first request. A window whose reset time has passed is left out until a session reads it again.
 
 ## Install
+
+### Claude Code
 
 At the prompt of a Claude Code terminal session:
 
@@ -34,16 +44,51 @@ At the prompt of a Claude Code terminal session:
 
 The plugin draws its own line. If you also have a `statusLine` command in `~/.claude/settings.json`, remove it to see only one.
 
+### Antigravity CLI
+
+This needs [Node.js](https://nodejs.org) 24 or newer. In a terminal:
+
+```sh
+agy plugin install https://github.com/desyncdotdev/claude-code-statusline
+```
+
+Then, at the prompt of `agy`:
+
+```text
+/statusline node ~/.gemini/config/plugins/statusline/adapters/agy.ts
+```
+
+To go back to the built-in line, run `/statusline delete`.
+
+### Codex CLI
+
+This needs Codex 0.178.0 or newer and [Node.js](https://nodejs.org) 24 or newer. In a terminal:
+
+```sh
+codex plugin marketplace add desyncdotdev/claude-code-statusline
+codex plugin add statusline@claude-code-statusline
+```
+
+Then start a new conversation, run `/statusline`, select **Choose a status line provider** and pick `statusline`. To go back to the built-in line, select **Default status line** there.
+
 ## Develop
 
-[mise](https://mise.jdx.dev) installs the `claude` version that CI uses, as pinned in [`mise.toml`](mise.toml) and checked against [`mise.lock`](mise.lock).
+[mise](https://mise.jdx.dev) installs the `claude` and `node` versions that CI uses, as pinned in [`mise.toml`](mise.toml) and checked against [`mise.lock`](mise.lock).
 
 ```sh
 mise install
 mise run validate   # validate the marketplace and the plugin
-mise run test       # run the plugin's tests
+mise run test       # run the tests of the plugin and the adapters
 claude --plugin-dir .
 ```
+
+[`hooks/line.ts`](hooks/line.ts) builds the rows for all three CLIs. Each CLI has its own file that collects the values and draws the rows:
+
+- **Claude Code:** [`hooks/register.tsx`](hooks/register.tsx), a hooks module.
+- **agy:** [`adapters/agy.ts`](adapters/agy.ts), a command that reads JSON from stdin and prints the rows in colour.
+- **Codex:** [`adapters/codex.ts`](adapters/codex.ts), an MCP server that returns the rows as a UI tree.
+
+Node runs the adapters without a build step, so their imports, and those of the `hooks/` files they use, need the file extension. Only type imports can go without it.
 
 Every change goes through a squash-merged PR, and the PR title becomes the commit message. Commits and PR titles follow [Conventional Commits](https://www.conventionalcommits.org/). After cloning, run `git config core.hooksPath .githooks` to have the `commit-msg` hook check each message.
 

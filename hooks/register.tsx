@@ -3,6 +3,7 @@ import type { EngineInterface, Register, SessionPromptCache, SessionRateLimit, T
 
 import type { CacheMiss, Row, Segment, SessionTally, Tone } from '../types'
 import { coolingFor, modelName, type PromptCache, type RateWindow, render } from './line'
+import { gitCommand, parsePlace, type Place } from './place'
 import { recacheCost } from './price'
 
 const REFRESH_MS = 30_000
@@ -30,51 +31,10 @@ const lastMiss = atom({ plugin: 'statusline', key: 'miss' } as const, null as Ca
 
 const TTL_SECONDS = { '5m': 300, '1h': 3600 } as const
 
-type Place = { dir: string; worktree?: string; branch?: string }
-
-function tildify(path: string, home: string | undefined): string {
-  return home && (path === home || path.startsWith(`${home}/`)) ? `~${path.slice(home.length)}` : path
-}
-
-function basename(path: string): string {
-  return path.slice(path.lastIndexOf('/') + 1)
-}
-
-function dirname(path: string): string {
-  return path.slice(0, path.lastIndexOf('/'))
-}
-
-// In a linked worktree the worktree gets its own segment, so the directory
-// segment shows the main checkout instead of the worktree path.
 async function locate($: EngineInterface, cwd: string, home: string | undefined): Promise<Place> {
-  const ran = await $.process
-    .run([
-      'git',
-      '-C',
-      cwd,
-      'rev-parse',
-      '--path-format=absolute',
-      '--git-dir',
-      '--git-common-dir',
-      '--show-toplevel',
-      '--show-prefix',
-      '--abbrev-ref',
-      'HEAD',
-    ])
-    .catch(() => undefined)
-  if (ran?.exitCode !== 0) return { dir: tildify(cwd, home) }
+  const ran = await $.process.run(gitCommand(cwd)).catch(() => undefined)
 
-  const [gitDir, commonDir, toplevel, prefix, branch] = ran.stdout.replace(/\n$/, '').split('\n')
-  if (!gitDir || !commonDir || !toplevel) return { dir: tildify(cwd, home), branch }
-
-  const isLinked = gitDir !== commonDir
-  const dir = isLinked ? `${dirname(commonDir)}${prefix ? `/${prefix.replace(/\/$/, '')}` : ''}` : cwd
-
-  return {
-    dir: tildify(dir, home),
-    worktree: isLinked ? basename(toplevel) : undefined,
-    branch,
-  }
+  return parsePlace(ran?.exitCode === 0 ? ran.stdout : undefined, cwd, home)
 }
 
 function rateWindow(limits: readonly SessionRateLimit[], kind: string): RateWindow | undefined {
@@ -188,7 +148,7 @@ async function draw($: EngineInterface): Promise<void> {
     contextPercent: usage.context.percent,
     fiveHour: rateWindow(limits, 'five_hour'),
     sevenDay: rateWindow(limits, 'seven_day'),
-    costUsd: usage.cost?.usd,
+    costUsd: usage.cost?.usd ?? 0,
     cache: promptCache(usage.promptCache, model, miss),
   })
   armExpiry($, usage.promptCache, now)

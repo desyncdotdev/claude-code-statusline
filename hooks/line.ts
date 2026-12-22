@@ -19,8 +19,9 @@ export type Snapshot = {
   dir: string
   worktree?: string
   branch?: string
-  added: number
-  removed: number
+  // Lines changed this session, and the cost: left out where the CLI does not say.
+  added?: number
+  removed?: number
   model: string
   effort?: string
   contextPercent?: number
@@ -190,10 +191,14 @@ export function render(s: Snapshot): Row[] {
     [
       label('where'),
       ...place,
-      { text: '  ' },
-      { text: `+${s.added}`, tone: 'added' },
-      { text: ' ' },
-      { text: `−${s.removed}`, tone: 'removed' },
+      ...(s.added === undefined || s.removed === undefined
+        ? []
+        : [
+            { text: '  ' },
+            { text: `+${s.added}`, tone: 'added' } as const,
+            { text: ' ' },
+            { text: `−${s.removed}`, tone: 'removed' } as const,
+          ]),
     ],
     [
       label('model'),
@@ -202,9 +207,9 @@ export function render(s: Snapshot): Row[] {
       GAP,
       { text: 'context ', tone: 'muted' },
       percent(s.contextPercent ?? 0),
-      GAP,
-      { text: 'cost ', tone: 'muted' },
-      { text: `$${(s.costUsd ?? 0).toFixed(2)}` },
+      ...(s.costUsd === undefined
+        ? []
+        : [GAP, { text: 'cost ', tone: 'muted' } as const, { text: `$${s.costUsd.toFixed(2)}` }]),
     ],
   ]
 
