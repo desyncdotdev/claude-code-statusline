@@ -4,13 +4,13 @@
     "name": "desyncdotdev"
   },
   "metadata": {
-    "description": "A Claude Code status line plugin"
+    "description": "A status line plugin for Claude Code, Antigravity CLI and Codex CLI"
   },
   "plugins": [
     {
       "name": "statusline",
       "source": "./",
-      "description": "Status line with the directory, git branch, model, context use, rate-limit pace and session cost"
+      "description": "Status line for Claude Code, Antigravity CLI and Codex CLI, with the directory, git branch, model, context use, rate-limit pace and session cost"
     }
   ]
 }
