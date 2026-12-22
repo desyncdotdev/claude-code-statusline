@@ -1,8 +1,9 @@
-# claude-code-statusline
+# statusline
 
 This repository is a single plugin, `statusline`, for Claude Code, the Antigravity CLI (`agy`) and the Codex CLI, and its own marketplace.
 The plugin lives at the root. Each CLI reads its own manifest: `.claude-plugin/plugin.json`, `.antigravity-plugin/plugin.json` and `.codex-plugin/plugin.json`.
 Codex also reads `.claude-plugin/marketplace.json`, so there is one marketplace file.
+The marketplace is named `claude-code-statusline`. Keep that name: installed copies refer to the plugin as `statusline@claude-code-statusline`.
 `hooks/` holds the Claude Code hooks module and the rows all three share. `adapters/` holds the agy command and the Codex MCP server, which Node runs without a build step.
 The Codex MCP server is declared inside its manifest, because Claude Code would load a `.mcp.json` at the root. The empty `hooks` there keeps Codex from reading the Claude Code `hooks/hooks.json`.
 

@@ -1,6 +1,12 @@
-# claude-code-statusline
+# statusline
 
-A status line under the prompt of Claude Code, the Antigravity CLI (`agy`) and the Codex CLI. It shows:
+A status line under the prompt of three coding CLIs:
+
+- [Claude Code](#claude-code)
+- [Antigravity CLI (`agy`)](#antigravity-cli)
+- [Codex CLI](#codex-cli)
+
+It shows:
 
 - The directory, the git worktree and the branch.
 - The lines added and removed this session.
@@ -39,7 +45,7 @@ Claude Code reads the rate-limit use from each session's own API responses. Your
 At the prompt of a Claude Code terminal session:
 
 ```text
-/plugin install statusline --marketplace desyncdotdev/claude-code-statusline
+/plugin install statusline --marketplace desyncdotdev/statusline
 ```
 
 The plugin draws its own line. If you also have a `statusLine` command in `~/.claude/settings.json`, remove it to see only one.
@@ -49,7 +55,7 @@ The plugin draws its own line. If you also have a `statusLine` command in `~/.cl
 This needs [Node.js](https://nodejs.org) 24 or newer. In a terminal:
 
 ```sh
-agy plugin install https://github.com/desyncdotdev/claude-code-statusline
+agy plugin install https://github.com/desyncdotdev/statusline
 ```
 
 Then, at the prompt of `agy`:
@@ -65,9 +71,11 @@ To go back to the built-in line, run `/statusline delete`.
 This needs Codex 0.178.0 or newer and [Node.js](https://nodejs.org) 24 or newer. In a terminal:
 
 ```sh
-codex plugin marketplace add desyncdotdev/claude-code-statusline
+codex plugin marketplace add desyncdotdev/statusline
 codex plugin add statusline@claude-code-statusline
 ```
+
+The part after the `@` is the name of the marketplace, which differs from the name of the repository.
 
 Then start a new conversation with `/new`, or start `codex` again. A conversation that was already open cannot find the plugin and shows "Status line unavailable". In the new one, run `/statusline`, select **Choose a status line provider** and pick `statusline`. To go back to the built-in line, select **Default status line** there.
 
