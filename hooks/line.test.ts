@@ -78,10 +78,10 @@ test('the line shows place, usage and pace', () => {
   ])
 })
 
-test('without rate-limit readings or effort those parts are left out', () => {
-  const line = render({ now: NOW, dir: '~', added: 0, removed: 0, model: 'Opus 5.5' })
+test('parts without a reading are left out', () => {
+  const line = render({ now: NOW, dir: '~', model: 'Opus 5.5' })
 
-  expect(plain(line)).toEqual(['where ~  +0 −0', 'model ✻ Opus 5.5   context 0%   cost $0.00'])
+  expect(plain(line)).toEqual(['where ~', 'model ✻ Opus 5.5   context 0%'])
 })
 
 test('a single rate-limit window shows alone', () => {

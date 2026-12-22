@@ -1,5 +1,6 @@
 [tools]
 claude = "2.1.355"
+node = "26.15.1"
 
 [settings]
 lockfile = true
@@ -9,5 +10,5 @@ description = "Validate the marketplace and the plugin"
 run = "claude plugin validate ."
 
 [tasks.test]
-description = "Run the plugin's tests"
-run = "claude plugin test ."
+description = "Run the tests of the plugin and of the agy and Codex adapters"
+run = ["claude plugin test .", "node --test adapters/tests/*.ts"]

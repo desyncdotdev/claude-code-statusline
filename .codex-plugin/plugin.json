@@ -1,0 +1,16 @@
+{
+  "name": "statusline",
+  "version": "0.5.0",
+  "description": "Status line with the directory, git branch, model, context use, rate-limit pace and session cost",
+  "author": {
+    "name": "desyncdotdev"
+  },
+  "hooks": {},
+  "mcpServers": {
+    "statusline": {
+      "command": "node",
+      "args": ["./adapters/codex.ts"],
+      "cwd": "."
+    }
+  }
+}
