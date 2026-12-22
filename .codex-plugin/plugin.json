@@ -1,6 +1,6 @@
 {
   "name": "statusline",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Status line for Claude Code, Antigravity CLI and Codex CLI, with the directory, git branch, model, context use, rate-limit pace and session cost",
   "author": {
     "name": "desyncdotdev"
@@ -9,7 +9,9 @@
   "mcpServers": {
     "statusline": {
       "command": "node",
-      "args": ["./adapters/codex.ts"],
+      "args": [
+        "./adapters/codex.ts"
+      ],
       "cwd": "."
     }
   }

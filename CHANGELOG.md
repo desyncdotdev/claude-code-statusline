@@ -1,5 +1,32 @@
 # Changelog
 
+## [0.6.0](https://github.com/desyncdotdev/statusline/compare/v0.5.0...v0.6.0) (2026-12-22)
+
+
+### Features
+
+* support the Antigravity CLI and the Codex CLI ([#43](https://github.com/desyncdotdev/statusline/issues/43)) ([248934e](https://github.com/desyncdotdev/statusline/commit/248934e8dbeebdfaa68e828585ac1cc299d6e256))
+
+
+### Bug Fixes
+
+* show rate limits of any length in Codex ([#44](https://github.com/desyncdotdev/statusline/issues/44)) ([a991bbf](https://github.com/desyncdotdev/statusline/commit/a991bbf204df0f78a5596325a40723c15972d5f4))
+
+
+### Dependencies
+
+* update dependency claude to v2.1.355 ([#40](https://github.com/desyncdotdev/statusline/issues/40)) ([4aacc0d](https://github.com/desyncdotdev/statusline/commit/4aacc0ded1e62a1e7cf81e6f41af72c2e3541488))
+
+
+### Documentation
+
+* rename to statusline and name the three supported CLIs ([#45](https://github.com/desyncdotdev/statusline/issues/45)) ([23c541d](https://github.com/desyncdotdev/statusline/commit/23c541d7fa3f4a3f4cd3d0e2587209eb7011e874))
+
+
+### CI
+
+* run every job on ubuntu-latest ([#42](https://github.com/desyncdotdev/statusline/issues/42)) ([e590202](https://github.com/desyncdotdev/statusline/commit/e590202ccc59ed7c2336e4c7a93514c544d4b5ba))
+
 ## [0.5.0](https://github.com/desyncdotdev/claude-code-statusline/compare/v0.4.0...v0.5.0) (2026-12-22)
 
 
