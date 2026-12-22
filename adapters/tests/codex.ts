@@ -62,6 +62,25 @@ test('a session shows as the shared rows', () => {
   ])
 })
 
+test('a plan with one 30-day limit shows that limit', () => {
+  const monthly = { used_percent: 1, window_minutes: 43_200, resets_at: inSeconds(366 * HOUR) }
+  const rate_limits = [{ limit_id: 'codex', primary_limit: monthly, secondary_limit: null }]
+  const [reply] = ask(read({ ...STATE, account: { rate_limits } }))
+  const tree = JSON.parse(reply.result.contents[0].text)
+
+  assert.equal(plain(tree.children[2]), 'limit 30d 1% · resets 15d6h · ✓ surplus 14d10h')
+})
+
+test('a window without a length or a reset time, or past its reset, is left out', () => {
+  const window = { used_percent: 1, window_minutes: 300, resets_at: inSeconds(HOUR) }
+  for (const broken of [{ window_minutes: null }, { resets_at: null }, { resets_at: inSeconds(-HOUR) }]) {
+    const rate_limits = [{ limit_id: 'codex', primary_limit: { ...window, ...broken }, secondary_limit: null }]
+    const [reply] = ask(read({ ...STATE, account: { rate_limits } }))
+
+    assert.equal(JSON.parse(reply.result.contents[0].text).children.length, 2)
+  }
+})
+
 test('without rate limits or a cost those parts are left out', () => {
   const { model, workspace } = STATE.thread
   const [reply] = ask(read({ account: { rate_limits: [] }, thread: { model, workspace, usage: { context: {} } } }))

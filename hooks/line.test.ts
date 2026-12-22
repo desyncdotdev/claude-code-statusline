@@ -58,8 +58,10 @@ test('the line shows place, usage and pace', () => {
     model: 'Opus 5.5',
     effort: 'high',
     contextPercent: 41.6,
-    fiveHour: { percentUsed: 80, resetsAt: NOW + 2 * 3600 },
-    sevenDay: { percentUsed: 40, resetsAt: NOW + 3 * 86400 + 5 * 3600 },
+    limits: [
+      { percentUsed: 80, resetsAt: NOW + 2 * 3600, seconds: FIVE_HOURS },
+      { percentUsed: 40, resetsAt: NOW + 3 * 86400 + 5 * 3600, seconds: SEVEN_DAYS },
+    ],
     costUsd: 1.234,
   })
 
@@ -91,10 +93,25 @@ test('a single rate-limit window shows alone', () => {
     added: 0,
     removed: 0,
     model: 'Opus 5.5',
-    sevenDay: { percentUsed: 40, resetsAt: NOW + 3 * 86400 + 5 * 3600 },
+    limits: [{ percentUsed: 40, resetsAt: NOW + 3 * 86400 + 5 * 3600, seconds: SEVEN_DAYS }],
   })
 
   expect(plain(line)[2]).toBe('limit 7d 40% · resets 3d5h · ✓ surplus 23h')
+})
+
+test('a window is named by its length', () => {
+  const name = (seconds: number) =>
+    render({ now: NOW, dir: '~', model: 'Opus 5.5', limits: [{ percentUsed: 1, resetsAt: NOW + 3600, seconds }] })[2]?.[1]
+      ?.text
+
+  expect([1, 5, 24, 36, 7 * 24, 30 * 24].map(hours => name(hours * 3600))).toEqual([
+    '1h ',
+    '5h ',
+    '1d ',
+    '36h ',
+    '7d ',
+    '30d ',
+  ])
 })
 
 test('model ids read as their display names', () => {

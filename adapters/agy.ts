@@ -3,9 +3,9 @@
 // https://antigravity.google/docs/cli/statusline
 import { text } from 'node:stream/consumers'
 
-import { type RateWindow, render } from '../hooks/line.ts'
+import { FIVE_HOURS, type Limit, render, SEVEN_DAYS } from '../hooks/line.ts'
 import type { Row, Tone } from '../types/index.d.ts'
-import { currentWindow, locate } from './snapshot.ts'
+import { currentLimits, locate } from './snapshot.ts'
 
 type Quota = { remaining_fraction?: number; reset_time?: string; disabled?: boolean }
 
@@ -42,10 +42,10 @@ function modelName(name: string, effort: string | undefined): string {
   return name.toLowerCase().endsWith(suffix.toLowerCase()) ? name.slice(0, -suffix.length) : name
 }
 
-function rateWindow(quota: Quota | undefined, now: number): RateWindow | undefined {
-  if (quota?.remaining_fraction === undefined || quota.reset_time === undefined || quota.disabled) return undefined
+function limit(quota: Quota | undefined, seconds: number): Limit[] {
+  if (quota?.remaining_fraction === undefined || quota.reset_time === undefined || quota.disabled) return []
 
-  return currentWindow((1 - quota.remaining_fraction) * 100, Date.parse(quota.reset_time) / 1000, now)
+  return [{ percentUsed: (1 - quota.remaining_fraction) * 100, resetsAt: Date.parse(quota.reset_time) / 1000, seconds }]
 }
 
 // Rows are cut to the terminal's width, since agy does not cut them. Control
@@ -68,6 +68,7 @@ function draw(payload: Payload): string {
   const now = Date.now() / 1000
   // Gemini models have their own quota. All other models share `3p`.
   const pool = model?.display_name.startsWith('Gemini') ? 'gemini' : '3p'
+  const limits = model ? [...limit(quota[`${pool}-5h`], FIVE_HOURS), ...limit(quota[`${pool}-weekly`], SEVEN_DAYS)] : []
 
   const rows = render({
     ...locate(payload.workspace?.current_dir ?? payload.cwd),
@@ -75,8 +76,7 @@ function draw(payload: Payload): string {
     model: model ? modelName(model.display_name, model.effort) : 'no model',
     effort: model?.effort,
     contextPercent: payload.context_window?.used_percentage,
-    fiveHour: model ? rateWindow(quota[`${pool}-5h`], now) : undefined,
-    sevenDay: model ? rateWindow(quota[`${pool}-weekly`], now) : undefined,
+    limits: currentLimits(limits, now),
     costUsd: payload.cost?.total_usd,
   })
 

@@ -5,14 +5,14 @@
 import { createInterface } from 'node:readline'
 
 import manifest from '../.codex-plugin/plugin.json' with { type: 'json' }
-import { type RateWindow, render } from '../hooks/line.ts'
+import { type Limit, render } from '../hooks/line.ts'
 import type { Row, Segment, Tone } from '../types/index.d.ts'
-import { currentWindow, locate } from './snapshot.ts'
+import { currentLimits, locate } from './snapshot.ts'
 
-type Limit = { used_percent: number; window_minutes: number | null; resets_at: number | null }
+type Window = { used_percent: number; window_minutes: number | null; resets_at: number | null }
 
 type State = {
-  account: { rate_limits: { limit_id: string; primary_limit: Limit | null; secondary_limit: Limit | null }[] }
+  account: { rate_limits: { limit_id: string; primary_limit: Window | null; secondary_limit: Window | null }[] }
   thread: {
     model: { display_name: string; reasoning_level?: string }
     workspace: { cwd: string }
@@ -23,8 +23,6 @@ type State = {
 type Request = { id?: string | number; method: string; params?: Record<string, any> }
 
 const URI = 'ui://statusline/footer'
-const FIVE_HOURS = 300
-const SEVEN_DAYS = 10_080
 
 const TOOL = {
   name: 'statusline',
@@ -59,12 +57,16 @@ const line = (row: Row) => ({
   children: [{ type: 'text', props: { preserveWhitespace: true }, children: row.map(segment) }],
 })
 
-// The plan's own limits are `codex`. Some models add limits of their own.
-function rateWindow({ account }: State, minutes: number, now: number): RateWindow | undefined {
-  const limits = account.rate_limits.find(limit => limit.limit_id === 'codex') ?? account.rate_limits[0]
-  const found = [limits?.primary_limit, limits?.secondary_limit].find(limit => limit?.window_minutes === minutes)
+// The plan's own limits are `codex`. Some models add limits of their own. How
+// long the windows last depends on the plan, so each one is shown as it comes.
+function planLimits({ account }: State): Limit[] {
+  const plan = account.rate_limits.find(limit => limit.limit_id === 'codex') ?? account.rate_limits[0]
 
-  return found?.resets_at ? currentWindow(found.used_percent, found.resets_at, now) : undefined
+  return [plan?.primary_limit, plan?.secondary_limit].flatMap(window =>
+    window?.window_minutes && window.resets_at
+      ? [{ percentUsed: window.used_percent, resetsAt: window.resets_at, seconds: window.window_minutes * 60 }]
+      : [],
+  )
 }
 
 function draw(state: State) {
@@ -77,8 +79,7 @@ function draw(state: State) {
     model: model.display_name,
     effort: model.reasoning_level,
     contextPercent: usage.context.used_percentage,
-    fiveHour: rateWindow(state, FIVE_HOURS, now),
-    sevenDay: rateWindow(state, SEVEN_DAYS, now),
+    limits: currentLimits(planLimits(state), now),
     costUsd: usage.cost?.total_cost_usd,
   })
 

@@ -2,6 +2,9 @@ import type { Row, Segment } from '../types'
 
 export type RateWindow = { percentUsed: number; resetsAt: number }
 
+// A rate-limit window and how long it lasts, in seconds.
+export type Limit = RateWindow & { seconds: number }
+
 // The main conversation's prompt cache. Times are in seconds: `expiresAt` is
 // absent when nothing is cached, and `ttl` is how long an entry lives.
 // `recacheUsd` is what a cold cache adds to the next request, and `missed`
@@ -25,14 +28,13 @@ export type Snapshot = {
   model: string
   effort?: string
   contextPercent?: number
-  fiveHour?: RateWindow
-  sevenDay?: RateWindow
+  limits?: Limit[]
   costUsd?: number
   cache?: PromptCache
 }
 
-const FIVE_HOURS = 5 * 3600
-const SEVEN_DAYS = 7 * 86400
+export const FIVE_HOURS = 5 * 3600
+export const SEVEN_DAYS = 7 * 86400
 // The cache row turns amber for the last sixth of the cache's lifetime:
 // 10 minutes of an hour, 50 seconds of five minutes.
 export const coolingFor = (ttl: number) => ttl / 6
@@ -99,17 +101,20 @@ function percent(value: number): Segment {
   return { text: `${rounded}%`, tone: level(rounded) }
 }
 
-function windowSegments(
-  name: string,
-  w: RateWindow,
-  windowSeconds: number,
-  now: number,
-  withMinutes: boolean,
-): Segment[] {
-  const pace = breakEven(w, windowSeconds, now, withMinutes)
+// Named by its length, as in `5h` or `30d`.
+function windowName(seconds: number): string {
+  const hours = Math.round(seconds / 3600)
+
+  return hours % 24 === 0 ? `${hours / 24}d` : `${hours}h`
+}
+
+// Minutes only matter in a window shorter than a day.
+function windowSegments(w: Limit, now: number): Segment[] {
+  const withMinutes = w.seconds < 86400
+  const pace = breakEven(w, w.seconds, now, withMinutes)
 
   return [
-    { text: `${name} `, tone: 'muted' },
+    { text: `${windowName(w.seconds)} `, tone: 'muted' },
     percent(w.percentUsed),
     { text: ' · resets ', tone: 'muted' },
     { text: formatDuration(w.resetsAt - now, withMinutes) },
@@ -214,10 +219,7 @@ export function render(s: Snapshot): Row[] {
   ]
 
   // Off a subscription there are no rate-limit windows, so no limit row.
-  const windows = [
-    s.fiveHour && windowSegments('5h', s.fiveHour, FIVE_HOURS, s.now, true),
-    s.sevenDay && windowSegments('7d', s.sevenDay, SEVEN_DAYS, s.now, false),
-  ].filter((w): w is Segment[] => w !== undefined)
+  const windows = (s.limits ?? []).map(limit => windowSegments(limit, s.now))
   if (windows.length > 0) rows.push([label('limit'), ...windows.flatMap((w, i) => (i > 0 ? [GAP, ...w] : w))])
 
   // Before the first response nothing is cached, so no cache row.

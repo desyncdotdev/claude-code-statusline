@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process'
 import { homedir } from 'node:os'
 
-import type { RateWindow } from '../hooks/line.ts'
+import type { Limit } from '../hooks/line.ts'
 import { gitCommand, parsePlace, type Place } from '../hooks/place.ts'
 
 export function locate(cwd: string): Place {
@@ -17,6 +17,6 @@ export function locate(cwd: string): Place {
 }
 
 // A window past its reset does not say how much is used, so it is left out.
-export function currentWindow(percentUsed: number, resetsAt: number, now: number): RateWindow | undefined {
-  return resetsAt > now ? { percentUsed, resetsAt } : undefined
+export function currentLimits(limits: Limit[], now: number): Limit[] {
+  return limits.filter(limit => limit.resetsAt > now)
 }
