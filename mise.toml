@@ -1,5 +1,5 @@
 [tools]
-claude = "2.1.355"
+claude = "2.1.357"
 node = "26.15.1"
 
 [settings]
