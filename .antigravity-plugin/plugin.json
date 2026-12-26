@@ -1,7 +1,7 @@
 {
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "statusline",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "description": "Status line for Claude Code, Antigravity CLI and Codex CLI, with the directory, git branch, model, context use, rate-limit pace and session cost",
   "author": {
     "name": "desyncdotdev"
