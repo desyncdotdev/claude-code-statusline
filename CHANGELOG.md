@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.7.1](https://github.com/desyncdotdev/statusline/compare/v0.7.0...v0.7.1) (2026-12-26)
+
+
+### Dependencies
+
+* update dependency claude to v2.1.357 ([#48](https://github.com/desyncdotdev/statusline/issues/48)) ([1414ed7](https://github.com/desyncdotdev/statusline/commit/1414ed718878a9e10afc5bc16c4ff473b2bcfad4))
+* update dependency claude to v2.1.358 ([#51](https://github.com/desyncdotdev/statusline/issues/51)) ([133ddc1](https://github.com/desyncdotdev/statusline/commit/133ddc1668934eb573543ec6e9189b226492eec2))
+* update github actions ([#52](https://github.com/desyncdotdev/statusline/issues/52)) ([80821cd](https://github.com/desyncdotdev/statusline/commit/80821cdec374b36073cfd2012b101d3099effc60))
+* update jdx/mise-action action to v5.6.2 ([#50](https://github.com/desyncdotdev/statusline/issues/50)) ([b6b302d](https://github.com/desyncdotdev/statusline/commit/b6b302d63330741c61d0eb167d062eba4d4ea49e))
+
 ## [0.7.0](https://github.com/desyncdotdev/statusline/compare/v0.6.0...v0.7.0) (2026-12-22)
 
 
